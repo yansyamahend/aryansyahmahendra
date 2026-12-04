@@ -1,0 +1,113 @@
+---
+import AchievementCard from '../components/AchievementCard.astro';
+import Portrait from '../components/Portrait.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ProjectList from '../components/ProjectList.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import WriteupList from '../components/WriteupList.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCvHref } from '../lib/contact';
+import { publicEntries } from '../lib/content';
+import { sitePath } from '../lib/paths';
+import { profile } from '../profile';
+
+const [projects, achievements, writeups] = await Promise.all([
+  publicEntries('projects'),
+  publicEntries('achievements'),
+  publicEntries('writeups'),
+]);
+const featured = projects.find(({ id, data }) => id === 'ai-asisten-kampus' && data.featured)
+  ?? projects.find(({ data }) => data.featured)
+  ?? projects[0];
+const additionalProjects = projects.filter(({ id }) => id !== featured?.id).slice(0, 2);
+const homeAchievements = [
+  ...achievements.filter(({ data }) => data.featured),
+  ...achievements.filter(({ data }) => !data.featured),
+].slice(0, 3);
+const recentWriteups = writeups.slice(0, 3);
+const cvHref = getCvHref();
+const [firstName, ...lastNames] = profile.name.split(' ');
+---
+
+<SiteLayout description={`${profile.name}. ${profile.focus}. ${profile.intro}`}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">{firstName} <span>{lastNames.join(' ')}</span></h1>
+      <p class="hero-focus">{profile.focus}</p>
+      <p class="hero-intro">{profile.intro}</p>
+      <SocialLinks />
+      {(featured || cvHref) && (
+        <div class="hero-actions">
+          {featured && <a class="button" href="#projects">View Projects</a>}
+          {cvHref && <a class="button button-secondary" href={cvHref}>View CV</a>}
+        </div>
+      )}
+    </div>
+    <div class="hero-portrait">
+      <Portrait />
+    </div>
+  </section>
+
+  {featured && (
+    <section class="home-section" id="projects" aria-labelledby="projects-title" tabindex="-1">
+      <div class="section-heading">
+        <h2 class="section-title" id="projects-title">Projects</h2>
+        {projects.length > 3 && <a class="text-link archive-link" href={sitePath('projects/')}>All projects</a>}
+      </div>
+      <ProjectCard project={featured} />
+      {additionalProjects.length > 0 && (
+        <div class="secondary-projects">
+          <ProjectList entries={additionalProjects} heading="h3" />
+        </div>
+      )}
+    </section>
+  )}
+
+  {homeAchievements.length > 0 && (
+    <section class="home-section" id="achievements" aria-labelledby="achievements-title" tabindex="-1">
+      <div class="section-heading">
+        <h2 class="section-title" id="achievements-title">Achievements</h2>
+        <a class="text-link archive-link" href={sitePath('achievements/')}>All achievements</a>
+      </div>
+      <ul class="achievement-list" role="list">
+        {homeAchievements.map((achievement) => <AchievementCard {achievement} />)}
+      </ul>
+    </section>
+  )}
+
+  {(profile.about.length > 0 || profile.experience.length > 0) && (
+    <div class="home-section profile-sections">
+      {profile.about.length > 0 && (
+        <section id="about" aria-labelledby="about-title" tabindex="-1">
+          <h2 class="section-title" id="about-title">About</h2>
+          <div class="about-copy">
+            {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </section>
+      )}
+      {profile.experience.length > 0 && (
+        <section id="experience" aria-labelledby="experience-title" tabindex="-1">
+          <h2 class="section-title" id="experience-title">Experience</h2>
+          <ul class="experience-list" role="list">
+            {profile.experience.map(({ title, description }) => (
+              <li>
+                <h3>{title}</h3>
+                {description && <p>{description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )}
+
+  {recentWriteups.length > 0 && (
+    <section class="home-section writeups-section" id="writeups" aria-labelledby="writeups-title" tabindex="-1">
+      <div class="section-heading">
+        <h2 class="section-title" id="writeups-title">Writeups</h2>
+        <a class="text-link archive-link" href={sitePath('writeups/')}>All writeups</a>
+      </div>
+      <WriteupList entries={recentWriteups} heading="h3" />
+    </section>
+  )}
+</SiteLayout>

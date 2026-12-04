@@ -1,0 +1,71 @@
+---
+import SiteFooter from '../components/SiteFooter.astro';
+import { getContactLinks } from '../lib/contact';
+import { publicEntries } from '../lib/content';
+import { sitePath } from '../lib/paths';
+import { profile } from '../profile';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.focus}`;
+const [projects, achievements, writeups] = await Promise.all([
+  publicEntries('projects'),
+  publicEntries('achievements'),
+  publicEntries('writeups'),
+]);
+const nav = [
+  { id: 'projects', label: 'Projects', show: projects.length > 0 },
+  { id: 'achievements', label: 'Achievements', show: achievements.length > 0 },
+  { id: 'about', label: 'About', show: profile.about.length > 0 },
+  { id: 'experience', label: 'Experience', show: profile.experience.length > 0 },
+  { id: 'writeups', label: 'Writeups', show: writeups.length > 0 },
+  { id: 'contact', label: 'Contact', show: getContactLinks().length > 0 },
+];
+const home = sitePath();
+const onHome = Astro.url.pathname === home;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#17191e" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="top" tabindex="-1"></div>
+    <header class="site-header" data-site-header>
+      <div class="shell header-inner">
+        <a class="brand" href={home} aria-label={`${profile.name}, home`} aria-current={onHome ? 'page' : undefined}>
+          <span class="brand-mark" aria-hidden="true">{profile.initials}</span>
+          <span>{profile.name}</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" hidden>
+          Menu <span class="menu-icon" aria-hidden="true"></span>
+        </button>
+        <nav id="site-navigation" class="site-navigation" aria-label="Main navigation">
+          <ul class="nav-links" role="list">
+            {nav.filter(({ show }) => show).map(({ id, label }) => (
+              <li><a href={onHome ? `#${id}` : `${home}#${id}`} data-section={onHome ? id : undefined}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main class="shell" id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import '../scripts/navigation';
+    </script>
+  </body>
+</html>

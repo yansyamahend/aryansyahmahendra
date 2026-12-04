@@ -1,0 +1,17 @@
+---
+import ProjectList from '../../components/ProjectList.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { publicEntries } from '../../lib/content';
+import { sitePath } from '../../lib/paths';
+import { profile } from '../../profile';
+
+const projects = await publicEntries('projects');
+---
+
+<SiteLayout title="Projects" description={`Projects by ${profile.name}.`}>
+  <section class="detail archive" aria-labelledby="archive-title">
+    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
+    <h1 id="archive-title">Projects</h1>
+    {projects.length > 0 ? <ProjectList entries={projects} heading="h2" /> : <p>No public projects yet.</p>}
+  </section>
+</SiteLayout>

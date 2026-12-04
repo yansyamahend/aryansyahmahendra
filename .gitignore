@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+npm-debug.log*
+.DS_Store
+*:Zone.Identifier
+/.agents/
+/.pages-release/
+/porto/
+
+# Keep unpublished writeups and their source images local.
+/src/content/writeups/_drafts/
+/src/content/writeups/Qualification Cyber Frontier 2026.md
+/src/content/writeups/CF2KUALIFIKASI/
+/src/content/writeups/Web PicoCTF.md
+/src/content/writeups/picoCTF/
+/src/content/writeups/reading-an-access-control-check.md
+/src/content/writeups/delete.py

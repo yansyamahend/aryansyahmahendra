@@ -1,0 +1,27 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+import DetailLayout from '../../layouts/DetailLayout.astro';
+import { publicEntries } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await publicEntries('projects')).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+
+const { entry } = Astro.props;
+const { title, summary, date, status, role, screenshot, design } = entry.data;
+const hasVisual = Boolean(screenshot || design?.length);
+const { Content } = await render(entry);
+---
+
+<DetailLayout section="Projects" {title} {summary} {date} {status} {role} {hasVisual}>
+  {hasVisual && <ProjectVisual slot="visual" {screenshot} {design} />}
+  <Content />
+</DetailLayout>

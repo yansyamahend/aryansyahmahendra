@@ -1,0 +1,37 @@
+---
+import ProjectVisual from './ProjectVisual.astro';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/content';
+import { sitePath } from '../lib/paths';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, status, summary, design, date, role, screenshot } = project.data;
+const hasVisual = Boolean(screenshot || design?.length);
+---
+
+<article class:list={['project-panel', 'project-card', { 'project-panel-with-visual': hasVisual }]}>
+  <div class="project-copy">
+    {(status || date) && (
+      <div class="project-meta">
+        {status && <span class="status">{status}</span>}
+        {date && <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
+      </div>
+    )}
+    <h3>{title}</h3>
+    <p>{summary}</p>
+    {role && (
+      <dl class="project-role">
+        <dt>My role</dt>
+        <dd>{role}</dd>
+      </dl>
+    )}
+    <a class="text-link project-link" href={sitePath(`projects/${project.id}/`)} aria-label={`Read case study: ${title}`}>
+      Read case study <span class="link-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+  <ProjectVisual {screenshot} {design} />
+</article>

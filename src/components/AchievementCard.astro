@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatRank } from '../lib/content';
+
+interface Props {
+  achievement: CollectionEntry<'achievements'>;
+}
+
+const { achievement } = Astro.props;
+const { logo, rank, summary, title } = achievement.data;
+---
+
+<li class="achievement">
+  <div class="achievement-logo" aria-hidden="true">
+    {typeof logo === 'string' ? (
+      <img src={logo} alt="" width="96" height="96" loading="lazy" decoding="async" />
+    ) : logo ? (
+      <Image src={logo} alt="" width={Math.min(logo.width, 240)} loading="lazy" />
+    ) : (
+      <svg class="achievement-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M8 21h8m-4-6v6M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3v1a4 4 0 0 0 4 4m10-5h4v1a4 4 0 0 1-4 4" />
+      </svg>
+    )}
+  </div>
+  <div class="achievement-name">
+    <h3><span class="achievement-place">{formatRank(rank)} Place</span> · {title}</h3>
+    {summary && <p>{summary}</p>}
+  </div>
+</li>

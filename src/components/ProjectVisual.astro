@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+type Project = CollectionEntry<'projects'>['data'];
+
+interface Props {
+  screenshot?: Project['screenshot'];
+  design?: Project['design'];
+}
+
+const { screenshot, design } = Astro.props;
+---
+
+{screenshot ? (
+  <figure class="project-screenshot">
+    <Image
+      src={screenshot.src}
+      alt={screenshot.alt}
+      width={Math.min(screenshot.src.width, 1100)}
+      widths={[400, 640, 900, 1100]}
+      sizes="(max-width: 48rem) 82vw, min(43vw, 520px)"
+      format="webp"
+    />
+  </figure>
+) : design && design.length > 0 && (
+  <figure class="project-design">
+    <figcaption>Access design</figcaption>
+    {design.length === 2 && <div class="diagram-origin">Student question</div>}
+    <dl class:list={['diagram-paths', { 'diagram-branch': design.length === 2 }]}>
+      {design.map((item) => (
+        <div class="diagram-path">
+          <dt>{item.title}</dt>
+          <dd>{item.description}</dd>
+        </div>
+      ))}
+    </dl>
+  </figure>
+)}

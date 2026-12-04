@@ -1,0 +1,17 @@
+---
+import WriteupList from '../../components/WriteupList.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { publicEntries } from '../../lib/content';
+import { sitePath } from '../../lib/paths';
+import { profile } from '../../profile';
+
+const writeups = await publicEntries('writeups');
+---
+
+<SiteLayout title="Writeups" description={`Writeups by ${profile.name}.`}>
+  <section class="detail archive" aria-labelledby="archive-title">
+    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
+    <h1 id="archive-title">Writeups</h1>
+    {writeups.length > 0 ? <WriteupList entries={writeups} /> : <p>No published writeups yet.</p>}
+  </section>
+</SiteLayout>

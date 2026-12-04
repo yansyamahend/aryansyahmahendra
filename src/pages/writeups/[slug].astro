@@ -1,0 +1,24 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import DetailLayout from '../../layouts/DetailLayout.astro';
+import { publicEntries } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await publicEntries('writeups')).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'writeups'>;
+}
+
+const { entry } = Astro.props;
+const { title, summary, date } = entry.data;
+const { Content } = await render(entry);
+---
+
+<DetailLayout section="Writeups" {title} {summary} {date}>
+  <Content />
+</DetailLayout>

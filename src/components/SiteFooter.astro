@@ -1,0 +1,27 @@
+---
+import SocialLinks from './SocialLinks.astro';
+import { getContactLinks } from '../lib/contact';
+import { profile } from '../profile';
+
+const links = getContactLinks();
+const email = links.find(({ kind }) => kind === 'email');
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer" id="contact" tabindex="-1">
+  <div class="shell">
+    <div class="footer-main">
+      <div class="footer-identity">
+        {links.length > 0 && <h2>Contact</h2>}
+        <p class="footer-name">{profile.name}</p>
+        <p class="footer-focus">{profile.focus}</p>
+        {email && <a class="button footer-email" href={email.href}>Email me</a>}
+      </div>
+      <SocialLinks {links} />
+    </div>
+    <div class="footer-bottom">
+      <small>© {year} {profile.name}</small>
+      <a href="#top">Back to top</a>
+    </div>
+  </div>
+</footer>

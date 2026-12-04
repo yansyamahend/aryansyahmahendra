@@ -1,0 +1,49 @@
+---
+import SiteLayout from './SiteLayout.astro';
+import { formatDate } from '../lib/content';
+import { sitePath } from '../lib/paths';
+
+interface Props {
+  title: string;
+  summary: string;
+  date?: Date;
+  status?: string;
+  role?: string;
+  hasVisual?: boolean;
+  section: 'Projects' | 'Writeups';
+}
+
+const { title, summary, date, status, role, section, hasVisual = false } = Astro.props;
+const backPath = `${section.toLowerCase()}/`;
+---
+
+<SiteLayout title={title} description={summary}>
+  <article class:list={['detail', { 'project-detail': section === 'Projects' }]}>
+    <a class="text-link detail-back" href={sitePath(backPath)}>Back to {section.toLowerCase()}</a>
+    <header class:list={['detail-heading', {
+      'project-panel': section === 'Projects',
+      'project-panel-with-visual': hasVisual,
+    }]}>
+      <div>
+        {(status || date) && (
+          <div class="project-meta">
+            {status && <span class="status">{status}</span>}
+            {date && <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
+          </div>
+        )}
+        <h1>{title}</h1>
+        <p>{summary}</p>
+        {role && (
+          <dl class="project-role">
+            <dt>My role</dt>
+            <dd>{role}</dd>
+          </dl>
+        )}
+      </div>
+      <slot name="visual" />
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</SiteLayout>

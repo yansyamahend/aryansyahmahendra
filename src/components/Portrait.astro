@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { profile } from '../profile';
+
+const images = import.meta.glob<ImageMetadata>('../assets/profile.{webp,jpg,jpeg,png}', {
+  eager: true,
+  import: 'default',
+});
+const photo = ['png', 'webp', 'jpg', 'jpeg']
+  .map((extension) => images[`../assets/profile.${extension}`])
+  .find(Boolean);
+---
+
+<div class="portrait" style={{ '--portrait-position': profile.portraitPosition }}>
+  {photo ? (
+    <Image
+      src={photo}
+      alt={`Portrait of ${profile.name}`}
+      format="webp"
+      width={Math.min(photo.width, 960)}
+      widths={[320, 480, 720, 960]}
+      sizes="(max-width: 45rem) clamp(176px, 50vw, 256px), min(35vw, 366px)"
+      loading="eager"
+      fetchpriority="high"
+    />
+  ) : (
+    <div class="portrait-monogram" aria-hidden="true">
+      <span>{profile.initials}</span>
+    </div>
+  )}
+</div>
