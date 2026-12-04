@@ -15,7 +15,7 @@ const achievements = await publicEntries('achievements');
       <ul class="rows" role="list">
         {achievements.map(({ data }) => (
           <li class="index-row archive-achievement">
-            <span class="rank">{formatRank(data.rank)}</span>
+            <span class="rank">{data.rankLabel ?? formatRank(data.rank!)}</span>
             <div class="achievement-name">
               <h2>{data.title}</h2>
               {data.summary && <p>{data.summary}</p>}

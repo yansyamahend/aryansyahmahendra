@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { achievement } = Astro.props;
-const { logo, rank, summary, title } = achievement.data;
+const { logo, rank, rankLabel, summary, title } = achievement.data;
 ---
 
 <li class="achievement">
@@ -24,7 +24,7 @@ const { logo, rank, summary, title } = achievement.data;
     )}
   </div>
   <div class="achievement-name">
-    <h3><span class="achievement-place">{formatRank(rank)} Place</span> · {title}</h3>
+    <h3><span class="achievement-place">{rankLabel ?? (formatRank(rank!) + " Place")}</span> · {title}</h3>
     {summary && <p>{summary}</p>}
   </div>
 </li>

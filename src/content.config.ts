@@ -35,7 +35,8 @@ export const collections = {
   achievements: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/achievements' }),
     schema: ({ image }) => entry.extend({
-      rank: z.number().int().positive(),
+      rank: z.number().int().positive().optional(),
+      rankLabel: z.string().trim().min(1).optional(),
       featured: z.boolean().default(false),
       summary: z.string().trim().optional(),
       logo: z.union([z.url({ protocol: /^https$/ }), image()]).optional(),
@@ -44,7 +45,7 @@ export const collections = {
         (value) => value === '' || value === null ? undefined : value,
         z.url({ protocol: /^https?$/ }).optional(),
       ),
-    }),
+    }).refine(data => data.rank !== undefined || data.rankLabel !== undefined, "Provide rank or rankLabel"),
   }),
   writeups: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/writeups' }),
