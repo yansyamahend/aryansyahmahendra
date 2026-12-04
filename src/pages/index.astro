@@ -23,8 +23,8 @@ const additionalProjects = projects.filter(({ id }) => id !== featured?.id).slic
 const homeAchievements = [
   ...achievements.filter(({ data }) => data.featured),
   ...achievements.filter(({ data }) => !data.featured),
-].slice(0, 3);
-const recentWriteups = writeups.slice(0, 3);
+].slice(0, 6);
+const recentWriteups = writeups.slice(0, 6);
 const cvHref = getCvHref();
 const [firstName, ...lastNames] = profile.name.split(' ');
 ---
