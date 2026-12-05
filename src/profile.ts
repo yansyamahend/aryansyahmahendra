@@ -1,7 +1,16 @@
+export const focusRoles = [
+  'Web Application Security',
+  'Web Pentester',
+  'Junior Fullstack Web Developer',
+  'CTF Player',
+  'Intermediate CTF Instructor',
+  'Advanced Web Pentest Instructor',
+] as const;
+
 export const profile = {
   name: 'Aryansyah Mahendra',
   initials: 'AM',
-  focus: 'Web Application Security',
+  focus: focusRoles[0],
   intro: 'I study Information Systems at Telkom University Surabaya.',
   portraitPosition: '50% 42%',
   about: [

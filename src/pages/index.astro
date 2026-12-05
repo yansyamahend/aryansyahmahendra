@@ -9,7 +9,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCvHref } from '../lib/contact';
 import { publicEntries } from '../lib/content';
 import { sitePath } from '../lib/paths';
-import { profile } from '../profile';
+import { focusRoles, profile } from '../profile';
 
 const [projects, achievements, writeups] = await Promise.all([
   publicEntries('projects'),
@@ -33,7 +33,13 @@ const [firstName, ...lastNames] = profile.name.split(' ');
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title">{firstName} <span>{lastNames.join(' ')}</span></h1>
-      <p class="hero-focus">{profile.focus}</p>
+      <p class="hero-focus">
+        <span class="hero-focus-accessible">{profile.focus}</span>
+        {focusRoles.map((role) => (
+          <span class="hero-focus-role hero-focus-reserve" aria-hidden="true">{role}</span>
+        ))}
+        <span class="hero-focus-role" data-hero-focus aria-hidden="true">{profile.focus}</span>
+      </p>
       <p class="hero-intro">{profile.intro}</p>
       <SocialLinks />
       {(featured || cvHref) && (
@@ -86,13 +92,19 @@ const [firstName, ...lastNames] = profile.name.split(' ');
         </section>
       )}
       {profile.experience.length > 0 && (
-        <section id="experience" aria-labelledby="experience-title" tabindex="-1">
+        <section class="experience-section" id="experience" aria-labelledby="experience-title" tabindex="-1">
           <h2 class="section-title" id="experience-title">Experience</h2>
           <ul class="experience-list" role="list">
             {profile.experience.map(({ title, description }) => (
               <li>
-                <h3>{title}</h3>
-                {description && <p>{description}</p>}
+                {description?.trim() ? (
+                  <details>
+                    <summary class="experience-row">{title}</summary>
+                    <p>{description}</p>
+                  </details>
+                ) : (
+                  <h3 class="experience-row">{title}</h3>
+                )}
               </li>
             ))}
           </ul>
@@ -111,3 +123,7 @@ const [firstName, ...lastNames] = profile.name.split(' ');
     </section>
   )}
 </SiteLayout>
+
+<script>
+  import '../scripts/hero-focus';
+</script>
