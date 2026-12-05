@@ -18,8 +18,8 @@ export const profile = {
   ],
   experience: [
     { title: 'CTF Instructor', description: 'I prepared materials for 10 sessions and taught at a vocational high school (SMK).' },
-    { title: 'Junior Web Pentester' description: 'I prepared materials for 10 sessions and taught at a vocational high school (SMK).'},
-    { title: 'Fullstack Volunteer' },
+    { title: 'Junior Web Pentester', description: 'I prepared materials for 10 sessions and taught at a vocational high school (SMK).'},
+    { title: 'Fullstack Volunteer', description: 'I prepared materials for 10 sessions and taught at a vocational high school (SMK).' },
   ],
   contact: {
     github: 'https://github.com/yansyamahend',
