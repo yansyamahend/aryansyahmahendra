@@ -98,8 +98,11 @@ const [firstName, ...lastNames] = profile.name.split(' ');
             {profile.experience.map(({ title, description }) => (
               <li>
                 {description?.trim() ? (
-                  <details>
-                    <summary class="experience-row">{title}</summary>
+                  <details name="experience">
+                    <summary class="experience-row">
+                      {title}
+                      <span class="experience-chevron" aria-hidden="true"></span>
+                    </summary>
                     <p>{description}</p>
                   </details>
                 ) : (
