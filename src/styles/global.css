@@ -947,6 +947,36 @@ summary.experience-row:focus-visible {
   font-size: 1.12rem;
 }
 
+.writeups-section .section-heading {
+  justify-content: flex-start;
+}
+
+.writeups-section .writeup-link {
+  background-color: var(--surface);
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.writeups-section .writeup-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.writeups-section .writeup-link:focus-visible {
+  background-color: var(--surface-raised);
+  color: var(--accent-bright);
+}
+
+.writeups-section .writeup-link:active {
+  background-color: #2b3c54;
+  color: var(--accent-bright);
+}
+
+.writeups-section .writeup-link:is(:focus-visible, :active) .writeup-title {
+  color: var(--accent);
+}
+
 .detail {
   max-width: 50rem;
   margin-inline: auto;
@@ -1117,6 +1147,14 @@ summary.experience-row:focus-visible {
   .writeup-link:hover {
     background-color: var(--surface-raised);
   }
+
+  .writeups-section .writeup-link:hover {
+    color: var(--accent-bright);
+  }
+
+  .writeups-section .writeup-link:hover .writeup-title {
+    color: var(--accent);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1174,6 +1212,10 @@ summary.experience-row:focus-visible {
 
   .link-arrow {
     transition: transform 175ms ease;
+  }
+
+  .writeups-section .writeup-title {
+    transition: color 155ms ease;
   }
 
   .project-card:focus-within {

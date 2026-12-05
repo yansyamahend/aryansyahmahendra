@@ -6,9 +6,10 @@ import { sitePath } from '../lib/paths';
 interface Props {
   entries: CollectionEntry<'writeups'>[];
   heading?: 'h2' | 'h3';
+  showTopics?: boolean;
 }
 
-const { entries, heading: Heading = 'h2' } = Astro.props;
+const { entries, heading: Heading = 'h2', showTopics = true } = Astro.props;
 ---
 
 <ul class="rows writeup-list" role="list">
@@ -18,7 +19,7 @@ const { entries, heading: Heading = 'h2' } = Astro.props;
         <div class="writeup-copy">
           <Heading class="writeup-title" id={`writeup-${id}-title`}>{data.title}</Heading>
           <p class="writeup-summary">{data.summary}</p>
-          {Boolean(data.topics?.length) && (
+          {showTopics && Boolean(data.topics?.length) && (
             <div class="writeup-meta">
               {data.topics?.map((topic) => <span>{topic}</span>)}
             </div>
