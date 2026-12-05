@@ -1,0 +1,126 @@
+---
+import ExperienceCard from './ExperienceCard.astro';
+import type { ExperienceEntry } from '../profile';
+
+interface Props {
+  entries: readonly ExperienceEntry[];
+}
+
+const { entries } = Astro.props;
+const visibleEntries = entries.slice(0, 3);
+const remainingEntries = entries.slice(3);
+---
+
+<section class="experience-section" id="experience" aria-labelledby="experience-title" tabindex="-1">
+  <h2 class="section-title" id="experience-title">Experience</h2>
+  <div class="experience-content">
+    <ul class="experience-list" role="list">
+      {visibleEntries.map((entry) => <ExperienceCard {entry} />)}
+    </ul>
+    {remainingEntries.length > 0 && (
+      <details class="experience-more">
+        <summary class="experience-toggle">
+          <span class="expand-label">Show more experiences</span>
+          <span class="collapse-label">Show fewer experiences</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <ul class="experience-list extra-experience-list" role="list">
+          {remainingEntries.map((entry) => <ExperienceCard {entry} />)}
+        </ul>
+      </details>
+    )}
+  </div>
+</section>
+
+<style>
+  .experience-list {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .experience-more {
+    margin-top: 0.85rem;
+  }
+
+  .experience-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.55rem;
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .experience-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .experience-toggle:is(:hover, :focus-visible, :active) {
+    border-color: var(--accent-line);
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+
+  .experience-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .chevron {
+    flex: none;
+    width: 0.48rem;
+    height: 0.48rem;
+    margin-inline: 0.15rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-0.12rem) rotate(45deg);
+  }
+
+  .collapse-label,
+  .experience-more[open] .expand-label {
+    display: none;
+  }
+
+  .experience-more[open] .collapse-label {
+    display: inline;
+  }
+
+  .experience-more[open] .chevron {
+    transform: translateY(0.12rem) rotate(225deg);
+  }
+
+  .extra-experience-list {
+    margin-top: 0.65rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .experience-toggle {
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .chevron {
+      transition: transform 180ms ease;
+    }
+
+    .experience-more[open] .extra-experience-list {
+      animation: reveal-experience 180ms ease-out;
+    }
+
+    @keyframes reveal-experience {
+      from {
+        opacity: 0.65;
+        transform: translateY(-0.2rem);
+      }
+    }
+  }
+</style>

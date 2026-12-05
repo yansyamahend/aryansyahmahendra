@@ -127,7 +127,7 @@ a {
   color: var(--accent);
 }
 
-.nav-links, .rows, .project-list, .achievement-list, .experience-list, .social-links {
+.nav-links, .rows, .project-list, .achievement-list, .social-links {
   padding: 0;
   list-style: none;
 }
@@ -733,7 +733,7 @@ a {
   color: var(--accent);
 }
 
-.achievement-name :is(h2, h3), .experience-row {
+.achievement-name :is(h2, h3) {
   font-size: clamp(1rem, 1.7vw, 1.145rem);
   font-weight: 670;
   line-height: 1.4;
@@ -765,7 +765,7 @@ time, .archive-link, .evidence-link {
   font-size: 0.875rem;
 }
 
-time, .achievement-name p, .index-row p, .experience-list p {
+time, .achievement-name p, .index-row p {
   color: var(--muted);
 }
 
@@ -797,76 +797,6 @@ time, .achievement-name p, .index-row p, .experience-list p {
 
 .about-copy p + p {
   margin-top: 0.65em;
-}
-
-.experience-list {
-  --experience-padding: clamp(0.75rem, 2.5vw, 1rem);
-  display: grid;
-  gap: 0.65rem;
-}
-
-.experience-list > li {
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-  background: var(--surface);
-}
-
-.experience-list > li:has(> details[open]) {
-  border-color: var(--accent-line);
-}
-
-.experience-row {
-  display: flex;
-  align-items: center;
-  min-height: 3.25rem;
-  padding: 0.5rem var(--experience-padding);
-}
-
-summary.experience-row {
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-radius: calc(0.65rem - 1px);
-  cursor: pointer;
-  list-style: none;
-}
-
-summary.experience-row::-webkit-details-marker {
-  display: none;
-}
-
-.experience-chevron {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--accent-line);
-  border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--accent);
-}
-
-.experience-chevron::before {
-  width: 0.55rem;
-  height: 0.55rem;
-  border: solid currentColor;
-  border-width: 0 1px 1px 0;
-  transform: translateY(-0.13rem) rotate(45deg);
-  content: '';
-}
-
-details[open] > .experience-row .experience-chevron::before {
-  transform: translateY(0.13rem) rotate(225deg);
-}
-
-summary.experience-row:focus-visible {
-  outline-offset: -2px;
-  background: var(--surface-raised);
-}
-
-.experience-list p {
-  max-width: 55ch;
-  padding: 0.25rem var(--experience-padding) 1rem;
 }
 
 .index-row {
@@ -1123,11 +1053,6 @@ summary.experience-row:focus-visible {
 }
 
 @media (hover: hover) {
-  .experience-list > li:has(> details > summary:hover) {
-    border-color: color-mix(in srgb, var(--accent-line), var(--accent) 35%);
-    background: var(--surface-raised);
-  }
-
   .compact-project:hover {
     border-color: var(--accent-line);
     background: var(--surface-raised);
@@ -1173,33 +1098,6 @@ summary.experience-row:focus-visible {
   @keyframes hero-caret-blink {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }
-  }
-
-  .experience-list > li {
-    transition: background-color 155ms ease, border-color 155ms ease;
-  }
-
-  .experience-chevron {
-    transition: transform 100ms ease-out;
-  }
-
-  summary.experience-row:active .experience-chevron {
-    transform: scale(0.88);
-  }
-
-  .experience-chevron::before {
-    transition: transform 175ms ease;
-  }
-
-  .experience-list details[open] > p {
-    animation: experience-description-enter 200ms ease-out both;
-  }
-
-  @keyframes experience-description-enter {
-    from {
-      opacity: 0;
-      transform: translateY(0.25rem);
-    }
   }
 
   .button, .menu-toggle, .nav-links a, .social-link, .writeup-link, .evidence-link, .project-link, .compact-project {

@@ -4,11 +4,6 @@ summary: Aplikasi marketplace yang sengaja dibuat memiliki kerentanan sebagai la
 status: Finish
 featured: true
 role: Project Developer
-design:
-  - title: Public campus information
-    description: No sign-in required.
-  - title: Private student records
-    description: Sign-in and record ownership required.
 technology:
   backend: FastAPI
   database: SQLite

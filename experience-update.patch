@@ -1,0 +1,491 @@
+diff --git a/README.md b/README.md
+index 6c0ebb5..a77ed0c 100644
+--- a/README.md
++++ b/README.md
+@@ -38,6 +38,25 @@ Buka `http://localhost:4321/nama-repo/` dan coba `View Projects`, detail proyek,
+ 
+ Untuk mengarahkan crop di bingkai bulat 1:1, ubah `portraitPosition` di `src/profile.ts`. Nilai awalnya `50% 42%`. Kurangi persentase kedua untuk menggeser fokus ke bagian atas foto.
+ 
++### Menambahkan pengalaman
++
++Tambahkan satu objek per posisi ke `profile.experience` di `src/profile.ts`. Isi `title` dan tambahkan detail yang tersedia. Urutan file menentukan urutan kartu. Tiga entri pertama langsung tampil, dan entri berikutnya bisa dibuka lewat **Show more experiences**.
++
++```ts
++{
++  title: 'Nama posisi',
++  company: 'Nama perusahaan',
++  employmentType: 'Part-time',
++  period: 'January 2026 – Present',
++  location: 'Semarang, Central Java, Indonesia',
++  workMode: 'Remote',
++  description: 'Ringkasan tugas dan kontribusi.',
++  logo: 'nama-perusahaan.png',
++},
++```
++
++Simpan logo PNG, WebP, JPEG, atau AVIF di `src/assets/experience/` dan tulis nama filenya di `logo`. Buat foldernya jika perlu. Jika logo belum diisi atau filenya belum ada, kartu menampilkan inisial perusahaan atau posisi.
++
+ ## Menambah konten
+ 
+ Setiap entri punya satu file Markdown. Simpan tanggal yang diketahui sebagai `YYYY-MM-DD`. Entri bertanggal tampil dari yang terbaru, lalu entri tanpa tanggal dan entri dengan tanggal yang sama diurutkan menurut nama file. Gunakan `draft: true` untuk menyembunyikan entri dari daftar dan rute publik. Pada repo publik, file draft tetap bisa dibaca dari kode sumber.
+diff --git a/src/components/Experience.astro b/src/components/Experience.astro
+new file mode 100644
+index 0000000..7f1202e
+--- /dev/null
++++ b/src/components/Experience.astro
+@@ -0,0 +1,126 @@
++---
++import ExperienceCard from './ExperienceCard.astro';
++import type { ExperienceEntry } from '../profile';
++
++interface Props {
++  entries: readonly ExperienceEntry[];
++}
++
++const { entries } = Astro.props;
++const visibleEntries = entries.slice(0, 3);
++const remainingEntries = entries.slice(3);
++---
++
++<section class="experience-section" id="experience" aria-labelledby="experience-title" tabindex="-1">
++  <h2 class="section-title" id="experience-title">Experience</h2>
++  <div class="experience-content">
++    <ul class="experience-list" role="list">
++      {visibleEntries.map((entry) => <ExperienceCard {entry} />)}
++    </ul>
++    {remainingEntries.length > 0 && (
++      <details class="experience-more">
++        <summary class="experience-toggle">
++          <span class="expand-label">Show more experiences</span>
++          <span class="collapse-label">Show fewer experiences</span>
++          <span class="chevron" aria-hidden="true"></span>
++        </summary>
++        <ul class="experience-list extra-experience-list" role="list">
++          {remainingEntries.map((entry) => <ExperienceCard {entry} />)}
++        </ul>
++      </details>
++    )}
++  </div>
++</section>
++
++<style>
++  .experience-list {
++    display: grid;
++    gap: 0.65rem;
++    padding: 0;
++    list-style: none;
++  }
++
++  .experience-more {
++    margin-top: 0.85rem;
++  }
++
++  .experience-toggle {
++    display: flex;
++    align-items: center;
++    gap: 0.7rem;
++    width: fit-content;
++    min-height: 2.75rem;
++    padding: 0.45rem 0.85rem;
++    border: 1px solid var(--line);
++    border-radius: 0.55rem;
++    background: var(--surface);
++    color: var(--accent);
++    font-size: 0.9rem;
++    font-weight: 650;
++    cursor: pointer;
++    list-style: none;
++  }
++
++  .experience-toggle::-webkit-details-marker {
++    display: none;
++  }
++
++  .experience-toggle:is(:hover, :focus-visible, :active) {
++    border-color: var(--accent-line);
++    background: var(--surface-raised);
++    color: var(--ink);
++  }
++
++  .experience-toggle:focus-visible {
++    outline: 2px solid var(--accent);
++    outline-offset: 3px;
++  }
++
++  .chevron {
++    flex: none;
++    width: 0.48rem;
++    height: 0.48rem;
++    margin-inline: 0.15rem;
++    border: solid currentColor;
++    border-width: 0 1.5px 1.5px 0;
++    transform: translateY(-0.12rem) rotate(45deg);
++  }
++
++  .collapse-label,
++  .experience-more[open] .expand-label {
++    display: none;
++  }
++
++  .experience-more[open] .collapse-label {
++    display: inline;
++  }
++
++  .experience-more[open] .chevron {
++    transform: translateY(0.12rem) rotate(225deg);
++  }
++
++  .extra-experience-list {
++    margin-top: 0.65rem;
++  }
++
++  @media (prefers-reduced-motion: no-preference) {
++    .experience-toggle {
++      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
++    }
++
++    .chevron {
++      transition: transform 180ms ease;
++    }
++
++    .experience-more[open] .extra-experience-list {
++      animation: reveal-experience 180ms ease-out;
++    }
++
++    @keyframes reveal-experience {
++      from {
++        opacity: 0.65;
++        transform: translateY(-0.2rem);
++      }
++    }
++  }
++</style>
+diff --git a/src/components/ExperienceCard.astro b/src/components/ExperienceCard.astro
+new file mode 100644
+index 0000000..0b5347f
+--- /dev/null
++++ b/src/components/ExperienceCard.astro
+@@ -0,0 +1,97 @@
++---
++import { Image } from 'astro:assets';
++import type { ImageMetadata } from 'astro';
++import type { ExperienceEntry } from '../profile';
++
++interface Props {
++  entry: ExperienceEntry;
++}
++
++const { entry } = Astro.props;
++const { title, company, employmentType, period, location, workMode, description, logo } = entry;
++const logos = import.meta.glob<ImageMetadata>('../assets/experience/*.{avif,jpeg,jpg,png,webp}', {
++  eager: true,
++  import: 'default',
++});
++const image = logo ? logos[`../assets/experience/${logo}`] : undefined;
++const initials = (company?.trim() || title).split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
++const organization = [company, employmentType].filter(Boolean).join(' · ');
++const place = [location, workMode].filter(Boolean).join(' · ');
++---
++
++<li class="experience-card">
++  <div class="company-mark" aria-hidden="true">
++    {image ? <Image src={image} alt="" width={Math.min(image.width, 128)} format="webp" /> : <span>{initials}</span>}
++  </div>
++  <div class="experience-copy">
++    <h3>{title}</h3>
++    {organization && <p class="organization">{organization}</p>}
++    {period && <p class="experience-meta">{period}</p>}
++    {place && <p class="experience-meta">{place}</p>}
++    {description?.trim() && <p class="experience-description">{description}</p>}
++  </div>
++</li>
++
++<style>
++  .experience-card {
++    --mark-size: clamp(2.65rem, 7vw, 3.5rem);
++    display: grid;
++    grid-template-columns: var(--mark-size) minmax(0, 1fr);
++    align-items: start;
++    gap: clamp(0.75rem, 2.5vw, 1.25rem);
++    padding: clamp(0.85rem, 2.5vw, 1.25rem);
++    border: 1px solid var(--line);
++    border-radius: 0.75rem;
++    background: var(--surface);
++  }
++
++  .company-mark {
++    display: grid;
++    place-items: center;
++    width: var(--mark-size);
++    aspect-ratio: 1;
++    padding: 0.35rem;
++    overflow: hidden;
++    border: 1px solid var(--line);
++    border-radius: 0.7rem;
++    background: var(--surface-raised);
++    color: var(--accent);
++    font-size: 0.85rem;
++    font-weight: 750;
++    letter-spacing: 0.04em;
++  }
++
++  .company-mark img {
++    display: block;
++    width: 100%;
++    height: 100%;
++    object-fit: contain;
++  }
++
++  h3 {
++    color: var(--ink);
++    font-size: clamp(1.05rem, 2vw, 1.25rem);
++    font-weight: 680;
++    line-height: 1.3;
++  }
++
++  .organization {
++    margin-top: 0.25rem;
++    color: var(--ink);
++    font-size: 0.92rem;
++  }
++
++  .experience-meta {
++    margin-top: 0.15rem;
++    color: var(--muted);
++    font-size: 0.85rem;
++  }
++
++  .experience-description {
++    max-width: 72ch;
++    margin-top: 0.55rem;
++    color: var(--muted);
++    font-size: 0.95rem;
++    white-space: pre-line;
++  }
++</style>
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index 1c1d445..4f7142f 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -1,5 +1,6 @@
+ ---
+ import AchievementCard from '../components/AchievementCard.astro';
++import Experience from '../components/Experience.astro';
+ import Portrait from '../components/Portrait.astro';
+ import ProjectCard from '../components/ProjectCard.astro';
+ import ProjectList from '../components/ProjectList.astro';
+@@ -91,28 +92,7 @@ const [firstName, ...lastNames] = profile.name.split(' ');
+           </div>
+         </section>
+       )}
+-      {profile.experience.length > 0 && (
+-        <section class="experience-section" id="experience" aria-labelledby="experience-title" tabindex="-1">
+-          <h2 class="section-title" id="experience-title">Experience</h2>
+-          <ul class="experience-list" role="list">
+-            {profile.experience.map(({ title, description }) => (
+-              <li>
+-                {description?.trim() ? (
+-                  <details name="experience">
+-                    <summary class="experience-row">
+-                      {title}
+-                      <span class="experience-chevron" aria-hidden="true"></span>
+-                    </summary>
+-                    <p>{description}</p>
+-                  </details>
+-                ) : (
+-                  <h3 class="experience-row">{title}</h3>
+-                )}
+-              </li>
+-            ))}
+-          </ul>
+-        </section>
+-      )}
++      {profile.experience.length > 0 && <Experience entries={profile.experience} />}
+     </div>
+   )}
+ 
+diff --git a/src/profile.ts b/src/profile.ts
+index e854018..f19f698 100644
+--- a/src/profile.ts
++++ b/src/profile.ts
+@@ -7,6 +7,17 @@ export const focusRoles = [
+   'Advanced Web Pentest Instructor',
+ ] as const;
+ 
++export interface ExperienceEntry {
++  title: string;
++  company?: string;
++  employmentType?: string;
++  period?: string;
++  location?: string;
++  workMode?: string;
++  description?: string;
++  logo?: string;
++}
++
+ export const profile = {
+   name: 'Aryansyah Mahendra',
+   initials: 'AM',
+@@ -20,7 +31,7 @@ export const profile = {
+     { title: 'CTF Instructor', description: 'I prepared materials for 10 sessions and taught at a vocational high school (SMK).' },
+     { title: 'Junior Web Pentester', description: 'I prepared materials for 10 sessions and taught at a vocational high school (SMK).'},
+     { title: 'Fullstack Volunteer', description: 'I prepared materials for 10 sessions and taught at a vocational high school (SMK).' },
+-  ],
++  ] satisfies ExperienceEntry[],
+   contact: {
+     github: 'https://github.com/yansyamahend',
+     linkedin: 'https://www.linkedin.com/in/aryansyah-mahendra-689b1a427',
+diff --git a/src/styles/global.css b/src/styles/global.css
+index f7fe8c2..f01c373 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -127,7 +127,7 @@ a {
+   color: var(--accent);
+ }
+ 
+-.nav-links, .rows, .project-list, .achievement-list, .experience-list, .social-links {
++.nav-links, .rows, .project-list, .achievement-list, .social-links {
+   padding: 0;
+   list-style: none;
+ }
+@@ -733,7 +733,7 @@ a {
+   color: var(--accent);
+ }
+ 
+-.achievement-name :is(h2, h3), .experience-row {
++.achievement-name :is(h2, h3) {
+   font-size: clamp(1rem, 1.7vw, 1.145rem);
+   font-weight: 670;
+   line-height: 1.4;
+@@ -765,7 +765,7 @@ time, .archive-link, .evidence-link {
+   font-size: 0.875rem;
+ }
+ 
+-time, .achievement-name p, .index-row p, .experience-list p {
++time, .achievement-name p, .index-row p {
+   color: var(--muted);
+ }
+ 
+@@ -799,76 +799,6 @@ time, .achievement-name p, .index-row p, .experience-list p {
+   margin-top: 0.65em;
+ }
+ 
+-.experience-list {
+-  --experience-padding: clamp(0.75rem, 2.5vw, 1rem);
+-  display: grid;
+-  gap: 0.65rem;
+-}
+-
+-.experience-list > li {
+-  border: 1px solid var(--line);
+-  border-radius: 0.65rem;
+-  background: var(--surface);
+-}
+-
+-.experience-list > li:has(> details[open]) {
+-  border-color: var(--accent-line);
+-}
+-
+-.experience-row {
+-  display: flex;
+-  align-items: center;
+-  min-height: 3.25rem;
+-  padding: 0.5rem var(--experience-padding);
+-}
+-
+-summary.experience-row {
+-  justify-content: space-between;
+-  gap: 0.75rem;
+-  border-radius: calc(0.65rem - 1px);
+-  cursor: pointer;
+-  list-style: none;
+-}
+-
+-summary.experience-row::-webkit-details-marker {
+-  display: none;
+-}
+-
+-.experience-chevron {
+-  display: grid;
+-  flex: none;
+-  place-items: center;
+-  width: 2rem;
+-  height: 2rem;
+-  border: 1px solid var(--accent-line);
+-  border-radius: 50%;
+-  background: var(--surface-raised);
+-  color: var(--accent);
+-}
+-
+-.experience-chevron::before {
+-  width: 0.55rem;
+-  height: 0.55rem;
+-  border: solid currentColor;
+-  border-width: 0 1px 1px 0;
+-  transform: translateY(-0.13rem) rotate(45deg);
+-  content: '';
+-}
+-
+-details[open] > .experience-row .experience-chevron::before {
+-  transform: translateY(0.13rem) rotate(225deg);
+-}
+-
+-summary.experience-row:focus-visible {
+-  outline-offset: -2px;
+-  background: var(--surface-raised);
+-}
+-
+-.experience-list p {
+-  max-width: 55ch;
+-  padding: 0.25rem var(--experience-padding) 1rem;
+-}
+-
+ .index-row {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) auto;
+@@ -1123,11 +1053,6 @@ summary.experience-row:focus-visible {
+ }
+ 
+ @media (hover: hover) {
+-  .experience-list > li:has(> details > summary:hover) {
+-    border-color: color-mix(in srgb, var(--accent-line), var(--accent) 35%);
+-    background: var(--surface-raised);
+-  }
+-
+   .compact-project:hover {
+     border-color: var(--accent-line);
+     background: var(--surface-raised);
+@@ -1175,33 +1100,6 @@ summary.experience-row:focus-visible {
+     50% { opacity: 0; }
+   }
+ 
+-  .experience-list > li {
+-    transition: background-color 155ms ease, border-color 155ms ease;
+-  }
+-
+-  .experience-chevron {
+-    transition: transform 100ms ease-out;
+-  }
+-
+-  summary.experience-row:active .experience-chevron {
+-    transform: scale(0.88);
+-  }
+-
+-  .experience-chevron::before {
+-    transition: transform 175ms ease;
+-  }
+-
+-  .experience-list details[open] > p {
+-    animation: experience-description-enter 200ms ease-out both;
+-  }
+-
+-  @keyframes experience-description-enter {
+-    from {
+-      opacity: 0;
+-      transform: translateY(0.25rem);
+-    }
+-  }
+-
+   .button, .menu-toggle, .nav-links a, .social-link, .writeup-link, .evidence-link, .project-link, .compact-project {
+     transition: color 155ms ease, background-color 155ms ease, border-color 155ms ease;
+   }

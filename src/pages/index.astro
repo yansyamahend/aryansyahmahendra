@@ -1,5 +1,6 @@
 ---
 import AchievementCard from '../components/AchievementCard.astro';
+import Experience from '../components/Experience.astro';
 import Portrait from '../components/Portrait.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectList from '../components/ProjectList.astro';
@@ -91,28 +92,7 @@ const [firstName, ...lastNames] = profile.name.split(' ');
           </div>
         </section>
       )}
-      {profile.experience.length > 0 && (
-        <section class="experience-section" id="experience" aria-labelledby="experience-title" tabindex="-1">
-          <h2 class="section-title" id="experience-title">Experience</h2>
-          <ul class="experience-list" role="list">
-            {profile.experience.map(({ title, description }) => (
-              <li>
-                {description?.trim() ? (
-                  <details name="experience">
-                    <summary class="experience-row">
-                      {title}
-                      <span class="experience-chevron" aria-hidden="true"></span>
-                    </summary>
-                    <p>{description}</p>
-                  </details>
-                ) : (
-                  <h3 class="experience-row">{title}</h3>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {profile.experience.length > 0 && <Experience entries={profile.experience} />}
     </div>
   )}
 

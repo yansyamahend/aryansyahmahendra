@@ -38,6 +38,25 @@ Buka `http://localhost:4321/nama-repo/` dan coba `View Projects`, detail proyek,
 
 Untuk mengarahkan crop di bingkai bulat 1:1, ubah `portraitPosition` di `src/profile.ts`. Nilai awalnya `50% 42%`. Kurangi persentase kedua untuk menggeser fokus ke bagian atas foto.
 
+### Menambahkan pengalaman
+
+Tambahkan satu objek per posisi ke `profile.experience` di `src/profile.ts`. Isi `title` dan tambahkan detail yang tersedia. Urutan file menentukan urutan kartu. Tiga entri pertama langsung tampil, dan entri berikutnya bisa dibuka lewat **Show more experiences**.
+
+```ts
+{
+  title: 'Nama posisi',
+  company: 'Nama perusahaan',
+  employmentType: 'Part-time',
+  period: 'January 2026 – Present',
+  location: 'Semarang, Central Java, Indonesia',
+  workMode: 'Remote',
+  description: 'Ringkasan tugas dan kontribusi.',
+  logo: 'nama-perusahaan.png',
+},
+```
+
+Simpan logo PNG, WebP, JPEG, atau AVIF di `src/assets/experience/` dan tulis nama filenya di `logo`. Buat foldernya jika perlu. Jika logo belum diisi atau filenya belum ada, kartu menampilkan inisial perusahaan atau posisi.
+
 ## Menambah konten
 
 Setiap entri punya satu file Markdown. Simpan tanggal yang diketahui sebagai `YYYY-MM-DD`. Entri bertanggal tampil dari yang terbaru, lalu entri tanpa tanggal dan entri dengan tanggal yang sama diurutkan menurut nama file. Gunakan `draft: true` untuk menyembunyikan entri dari daftar dan rute publik. Pada repo publik, file draft tetap bisa dibaca dari kode sumber.
