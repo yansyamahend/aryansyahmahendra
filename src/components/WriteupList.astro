@@ -15,9 +15,9 @@ const { entries, heading: Heading = 'h2', showTopics = true } = Astro.props;
 <ul class="rows writeup-list" role="list">
   {entries.map(({ id, data }) => (
     <li>
-      <a class="writeup-link" href={sitePath(`writeups/${id}/`)} aria-labelledby={`writeup-${id}-title`}>
+      <a class="writeup-link" href={sitePath(`writeups/${id}/`)}>
         <div class="writeup-copy">
-          <Heading class="writeup-title" id={`writeup-${id}-title`}>{data.title}</Heading>
+          <Heading class="writeup-title">{data.title}</Heading>
           <p class="writeup-summary">{data.summary}</p>
           {showTopics && Boolean(data.topics?.length) && (
             <div class="writeup-meta">

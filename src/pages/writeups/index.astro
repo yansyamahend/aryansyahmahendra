@@ -4,14 +4,23 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import { publicEntries } from '../../lib/content';
 import { sitePath } from '../../lib/paths';
 import { profile } from '../../profile';
+import '../../styles/writeups.css';
 
 const writeups = await publicEntries('writeups');
 ---
 
 <SiteLayout title="Writeups" description={`Writeups by ${profile.name}.`}>
-  <section class="detail archive" aria-labelledby="archive-title">
-    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
-    <h1 id="archive-title">Writeups</h1>
-    {writeups.length > 0 ? <WriteupList entries={writeups} /> : <p>No published writeups yet.</p>}
+  <section class="writeup-archive" aria-labelledby="archive-title">
+    <a class="writeup-back" href={sitePath()}><span aria-hidden="true">←</span> Home</a>
+    <header class="writeup-archive-heading">
+      <h1 id="archive-title">Writeups</h1>
+      <p>Cybersecurity competition walkthroughs and investigation reports.</p>
+    </header>
+    {writeups.length > 0 ? (
+      <div class="writeup-archive-entries">
+        <p class="writeup-archive-count">{writeups.length} {writeups.length === 1 ? 'writeup' : 'writeups'}</p>
+        <WriteupList entries={writeups} />
+      </div>
+    ) : <p class="writeup-archive-empty">No published writeups yet.</p>}
   </section>
 </SiteLayout>

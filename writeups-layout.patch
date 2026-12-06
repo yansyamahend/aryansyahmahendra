@@ -1,0 +1,843 @@
+From d16de94591274fdeb675d3681ea041982044cfb4 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 6 Dec 2026 14:30:31 +0700
+Subject: [PATCH] Redesign writeup archive and reading layout
+
+---
+ astro.config.mjs                    |   3 +
+ package-lock.json                   |   1 +
+ package.json                        |   1 +
+ src/components/WriteupList.astro    |   4 +-
+ src/components/WriteupOutline.astro |  36 +++
+ src/lib/rehype-writeup-layout.mjs   |  53 +++
+ src/pages/writeups/[slug].astro     |  57 +++-
+ src/pages/writeups/index.astro      |  17 +-
+ src/scripts/writeup-outline.ts      |  57 ++++
+ src/styles/writeups.css             | 486 ++++++++++++++++++++++++++++
+ 10 files changed, 702 insertions(+), 13 deletions(-)
+ create mode 100644 src/components/WriteupOutline.astro
+ create mode 100644 src/lib/rehype-writeup-layout.mjs
+ create mode 100644 src/scripts/writeup-outline.ts
+ create mode 100644 src/styles/writeups.css
+
+diff --git a/astro.config.mjs b/astro.config.mjs
+index 4896db7..a133ac4 100644
+--- a/astro.config.mjs
++++ b/astro.config.mjs
+@@ -1,4 +1,6 @@
+ import { defineConfig } from 'astro/config';
++import { unified } from '@astrojs/markdown-remark';
++import { rehypeWriteupLayout } from './src/lib/rehype-writeup-layout.mjs';
+ 
+ export default defineConfig({
+   output: 'static',
+@@ -6,4 +8,5 @@ export default defineConfig({
+   base: process.env.PAGES_BASE_PATH || '/',
+   trailingSlash: 'always',
+   devToolbar: { enabled: false },
++  markdown: { processor: unified({ rehypePlugins: [rehypeWriteupLayout] }) },
+ });
+diff --git a/package-lock.json b/package-lock.json
+index 7116a5d..d7b059e 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,6 +8,7 @@
+       "name": "aryansyah-portfolio",
+       "version": "1.0.0",
+       "dependencies": {
++        "@astrojs/markdown-remark": "7.2.0",
+         "astro": "6.4.8"
+       },
+       "engines": {
+diff --git a/package.json b/package.json
+index 830a78f..53db961 100644
+--- a/package.json
++++ b/package.json
+@@ -12,6 +12,7 @@
+     "node": ">=22.12.0"
+   },
+   "dependencies": {
++    "@astrojs/markdown-remark": "7.2.0",
+     "astro": "6.4.8"
+   }
+ }
+diff --git a/src/components/WriteupList.astro b/src/components/WriteupList.astro
+index 86877c1..1e88db9 100644
+--- a/src/components/WriteupList.astro
++++ b/src/components/WriteupList.astro
+@@ -15,9 +15,9 @@ const { entries, heading: Heading = 'h2', showTopics = true } = Astro.props;
+ <ul class="rows writeup-list" role="list">
+   {entries.map(({ id, data }) => (
+     <li>
+-      <a class="writeup-link" href={sitePath(`writeups/${id}/`)} aria-labelledby={`writeup-${id}-title`}>
++      <a class="writeup-link" href={sitePath(`writeups/${id}/`)}>
+         <div class="writeup-copy">
+-          <Heading class="writeup-title" id={`writeup-${id}-title`}>{data.title}</Heading>
++          <Heading class="writeup-title">{data.title}</Heading>
+           <p class="writeup-summary">{data.summary}</p>
+           {showTopics && Boolean(data.topics?.length) && (
+             <div class="writeup-meta">
+diff --git a/src/components/WriteupOutline.astro b/src/components/WriteupOutline.astro
+new file mode 100644
+index 0000000..08a2b43
+--- /dev/null
++++ b/src/components/WriteupOutline.astro
+@@ -0,0 +1,36 @@
++---
++import type { MarkdownHeading } from 'astro';
++
++interface Props {
++  headings: MarkdownHeading[];
++}
++
++const { headings } = Astro.props;
++const groups: { heading: MarkdownHeading; children: MarkdownHeading[] }[] = [];
++
++for (const heading of headings) {
++  const group = groups.at(-1);
++  if (heading.depth === 3 && group?.heading.depth === 2) {
++    group.children.push(heading);
++  } else {
++    groups.push({ heading, children: [] });
++  }
++}
++---
++
++<nav class="writeup-outline-nav" aria-label="On this page">
++  <ul role="list">
++    {groups.map(({ heading, children }) => (
++      <li>
++        <a href={`#${encodeURIComponent(heading.slug)}`} data-writeup-heading={heading.slug}>{heading.text}</a>
++        {children.length > 0 && (
++          <ul role="list">
++            {children.map(({ slug, text }) => (
++              <li><a href={`#${encodeURIComponent(slug)}`} data-writeup-heading={slug}>{text}</a></li>
++            ))}
++          </ul>
++        )}
++      </li>
++    ))}
++  </ul>
++</nav>
+diff --git a/src/lib/rehype-writeup-layout.mjs b/src/lib/rehype-writeup-layout.mjs
+new file mode 100644
+index 0000000..05d896e
+--- /dev/null
++++ b/src/lib/rehype-writeup-layout.mjs
+@@ -0,0 +1,53 @@
++function element(tagName, properties, children) {
++  return { type: 'element', tagName, properties, children };
++}
++
++export function rehypeWriteupLayout() {
++  return (tree, file) => {
++    if (!file.path?.replaceAll('\\', '/').includes('/src/content/writeups/')) return;
++
++    // Astro assigns heading IDs after this plugin, preserving the Markdown anchors.
++    for (const node of tree.children) {
++      if (node.type === 'element' && node.tagName === 'h1') {
++        node.tagName = 'h2';
++        node.properties.className = ['writeup-document-title'];
++      }
++    }
++
++    // Keep the original index and its notes available alongside the generated outline.
++    const contentsIndex = tree.children.findIndex((node) => (
++      node.type === 'element' && node.tagName === 'h2' &&
++      node.children.length === 1 && node.children[0].type === 'text' &&
++      node.children[0].value.toLowerCase() === 'daftar isi'
++    ));
++    if (contentsIndex >= 0) {
++      const listOffset = tree.children.slice(contentsIndex + 1).findIndex((node) => node.type !== 'text');
++      const listIndex = contentsIndex + 1 + listOffset;
++      const list = tree.children[listIndex];
++      if (listOffset >= 0 && list.type === 'element' && ['ol', 'ul'].includes(list.tagName)) {
++        const heading = tree.children[contentsIndex];
++        tree.children.splice(contentsIndex, listIndex - contentsIndex + 1, element(
++          'details', { className: ['writeup-source-index'] }, [element('summary', {}, [heading]), list],
++        ));
++      }
++    }
++
++    wrapTables(tree);
++  };
++}
++
++function wrapTables(parent) {
++  for (const [index, node] of parent.children.entries()) {
++    if (node.type !== 'element') continue;
++    if (node.tagName === 'table') {
++      parent.children[index] = element('div', {
++        className: ['writeup-table'],
++        tabIndex: 0,
++        role: 'region',
++        ariaLabel: 'Table',
++      }, [node]);
++    } else {
++      wrapTables(node);
++    }
++  }
++}
+diff --git a/src/pages/writeups/[slug].astro b/src/pages/writeups/[slug].astro
+index fe03ac5..4688ae4 100644
+--- a/src/pages/writeups/[slug].astro
++++ b/src/pages/writeups/[slug].astro
+@@ -1,7 +1,10 @@
+ ---
+ import { render, type CollectionEntry } from 'astro:content';
+-import DetailLayout from '../../layouts/DetailLayout.astro';
+-import { publicEntries } from '../../lib/content';
++import WriteupOutline from '../../components/WriteupOutline.astro';
++import SiteLayout from '../../layouts/SiteLayout.astro';
++import { formatDate, publicEntries } from '../../lib/content';
++import { sitePath } from '../../lib/paths';
++import '../../styles/writeups.css';
+ 
+ export async function getStaticPaths() {
+   return (await publicEntries('writeups')).map((entry) => ({
+@@ -15,10 +18,50 @@ interface Props {
+ }
+ 
+ const { entry } = Astro.props;
+-const { title, summary, date } = entry.data;
+-const { Content } = await render(entry);
++const { title, summary, date, topics } = entry.data;
++const { Content, headings } = await render(entry);
++const outline = headings.filter(({ depth, slug }) => depth >= 2 && depth <= 3 && slug !== 'daftar-isi');
++const archivePath = sitePath('writeups/');
+ ---
+ 
+-<DetailLayout section="Writeups" {title} {summary} {date}>
+-  <Content />
+-</DetailLayout>
++<SiteLayout {title} description={summary}>
++  <article class="writeup-reader">
++    <a class="writeup-back" href={archivePath}><span aria-hidden="true">←</span> All writeups</a>
++    <header class="writeup-reader-heading" id="writeup-heading">
++      <h1>{title}</h1>
++      <p>{summary}</p>
++      {(date || Boolean(topics?.length)) && (
++        <div class="writeup-reader-meta">
++          {date && <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
++          {!!topics?.length && <ul role="list" aria-label="Topics">{topics.map((topic) => <li>{topic}</li>)}</ul>}
++        </div>
++      )}
++    </header>
++    <div class:list={['writeup-reader-layout', { 'writeup-reader-layout--indexed': outline.length }]}>
++      {outline.length > 0 && (
++        <>
++          <aside class="writeup-outline writeup-outline--rail">
++            <p class="writeup-outline-title">On this page</p>
++            <WriteupOutline headings={outline} />
++            <a class="writeup-outline-top" href="#writeup-heading"><span aria-hidden="true">↑</span> Back to article top</a>
++          </aside>
++          <details class="writeup-outline writeup-outline--compact" data-writeup-outline>
++            <summary>On this page</summary>
++            <WriteupOutline headings={outline} />
++          </details>
++        </>
++      )}
++      <div class="prose writeup-body">
++        <Content />
++      </div>
++    </div>
++    <footer class="writeup-reader-footer">
++      <a class="writeup-back" href={archivePath}><span aria-hidden="true">←</span> All writeups</a>
++      <a class="writeup-back" href="#writeup-heading"><span aria-hidden="true">↑</span> Back to article top</a>
++    </footer>
++  </article>
++</SiteLayout>
++
++<script>
++  import '../../scripts/writeup-outline';
++</script>
+diff --git a/src/pages/writeups/index.astro b/src/pages/writeups/index.astro
+index 52c4241..7084949 100644
+--- a/src/pages/writeups/index.astro
++++ b/src/pages/writeups/index.astro
+@@ -4,14 +4,23 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
+ import { publicEntries } from '../../lib/content';
+ import { sitePath } from '../../lib/paths';
+ import { profile } from '../../profile';
++import '../../styles/writeups.css';
+ 
+ const writeups = await publicEntries('writeups');
+ ---
+ 
+ <SiteLayout title="Writeups" description={`Writeups by ${profile.name}.`}>
+-  <section class="detail archive" aria-labelledby="archive-title">
+-    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
+-    <h1 id="archive-title">Writeups</h1>
+-    {writeups.length > 0 ? <WriteupList entries={writeups} /> : <p>No published writeups yet.</p>}
++  <section class="writeup-archive" aria-labelledby="archive-title">
++    <a class="writeup-back" href={sitePath()}><span aria-hidden="true">←</span> Home</a>
++    <header class="writeup-archive-heading">
++      <h1 id="archive-title">Writeups</h1>
++      <p>Cybersecurity competition walkthroughs and investigation reports.</p>
++    </header>
++    {writeups.length > 0 ? (
++      <div class="writeup-archive-entries">
++        <p class="writeup-archive-count">{writeups.length} {writeups.length === 1 ? 'writeup' : 'writeups'}</p>
++        <WriteupList entries={writeups} />
++      </div>
++    ) : <p class="writeup-archive-empty">No published writeups yet.</p>}
+   </section>
+ </SiteLayout>
+diff --git a/src/scripts/writeup-outline.ts b/src/scripts/writeup-outline.ts
+new file mode 100644
+index 0000000..63c748f
+--- /dev/null
++++ b/src/scripts/writeup-outline.ts
+@@ -0,0 +1,57 @@
++const outlineRail = document.querySelector('.writeup-outline--rail');
++
++if (outlineRail) {
++  const siteHeader = document.querySelector('.site-header');
++  const compactOutline = document.querySelector<HTMLDetailsElement>('[data-writeup-outline]');
++  const railNav = outlineRail.querySelector<HTMLElement>('.writeup-outline-nav');
++  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-writeup-heading]'));
++  const headings = Array.from(outlineRail.querySelectorAll<HTMLAnchorElement>('[data-writeup-heading]'))
++    .map((link) => document.getElementById(link.dataset.writeupHeading ?? ''))
++    .filter((heading): heading is HTMLElement => Boolean(heading));
++  let activeHeading: HTMLElement | undefined;
++  let frame = 0;
++
++  function updateOutline() {
++    frame = 0;
++    const readingLine = (siteHeader?.getBoundingClientRect().bottom ?? 0) + 28;
++    const current = headings.findLast((heading) => heading.getBoundingClientRect().top <= readingLine);
++    if (current === activeHeading) return;
++    activeHeading = current;
++
++    for (const link of links) {
++      if (current && link.dataset.writeupHeading === current.id) {
++        link.setAttribute('aria-current', 'location');
++        if (railNav?.contains(link) && railNav.clientHeight > 0) {
++          const item = link.getBoundingClientRect();
++          const panel = railNav.getBoundingClientRect();
++          if (item.bottom > panel.bottom) railNav.scrollTop += item.bottom - panel.bottom;
++          if (item.top < panel.top) railNav.scrollTop -= panel.top - item.top;
++        }
++      } else {
++        link.removeAttribute('aria-current');
++      }
++    }
++  }
++
++  function scheduleUpdate() {
++    if (!frame) frame = requestAnimationFrame(updateOutline);
++  }
++
++  compactOutline?.addEventListener('click', (event) => {
++    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
++    const target = event.target;
++    const link = target instanceof Element && target.closest<HTMLAnchorElement>('[data-writeup-heading]');
++    if (!link) return;
++
++    const heading = document.getElementById(link.dataset.writeupHeading ?? '');
++    if (!heading) return;
++    compactOutline.open = false;
++    heading.tabIndex = -1;
++    heading.focus({ preventScroll: true });
++  });
++
++  window.addEventListener('scroll', scheduleUpdate, { passive: true });
++  window.addEventListener('resize', scheduleUpdate);
++  window.addEventListener('pageshow', scheduleUpdate);
++  scheduleUpdate();
++}
+diff --git a/src/styles/writeups.css b/src/styles/writeups.css
+new file mode 100644
+index 0000000..235dfde
+--- /dev/null
++++ b/src/styles/writeups.css
+@@ -0,0 +1,486 @@
++.writeup-archive,
++.writeup-reader {
++  --writeup-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
++  --writeup-measure: 45rem;
++  padding-block: clamp(1.35rem, 4.5vw, 4.5rem) var(--section-space);
++}
++
++.writeup-back {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.55rem;
++  min-height: 2.75rem;
++  color: var(--muted);
++  font-size: 0.875rem;
++  font-weight: 650;
++  text-decoration: none;
++}
++
++.writeup-back span,
++.writeup-outline-top span {
++  color: var(--accent);
++}
++
++.writeup-back:is(:hover, :focus-visible),
++.writeup-outline-top:is(:hover, :focus-visible) {
++  color: var(--accent-bright);
++}
++
++.writeup-archive-heading,
++.writeup-reader-heading {
++  margin-top: clamp(0.8rem, 2vw, 1.6rem);
++  border-block-start: 2px solid var(--accent-line);
++  border-block-end: 1px solid var(--line);
++  padding-block: clamp(1.65rem, 4.5vw, 4.25rem);
++}
++
++.writeup-archive-heading {
++  display: grid;
++  align-items: end;
++  gap: 0.85rem 2rem;
++}
++
++.writeup-archive-heading h1,
++.writeup-reader-heading h1 {
++  letter-spacing: -0.06em;
++  line-height: 1.04;
++  text-wrap: balance;
++}
++
++.writeup-archive-heading h1 {
++  font-size: clamp(3.15rem, 9vw, 7.5rem);
++}
++
++.writeup-archive-heading p,
++.writeup-reader-heading > p {
++  color: var(--muted);
++  font-size: clamp(1rem, 1.8vw, 1.25rem);
++}
++
++.writeup-archive-heading p {
++  max-width: 30ch;
++}
++
++.writeup-archive-entries {
++  display: grid;
++}
++
++.writeup-archive-count {
++  padding-block: 1rem 0.5rem;
++  color: var(--muted);
++  font-family: var(--writeup-mono);
++  font-size: 0.75rem;
++  letter-spacing: 0.055em;
++  text-transform: uppercase;
++}
++
++.writeup-archive-empty {
++  padding-block: 1.5rem;
++  color: var(--muted);
++}
++
++.writeup-archive .writeup-list > li:first-child {
++  border-top: 0;
++}
++
++.writeup-archive .writeup-link {
++  align-items: center;
++  padding: clamp(1.05rem, 2.6vw, 1.85rem) clamp(0.6rem, 2.2vw, 1.45rem);
++}
++
++.writeup-archive .writeup-link:is(:hover, :focus-visible, :active) {
++  background: var(--surface);
++}
++
++.writeup-archive .writeup-title {
++  max-width: 36ch;
++  font-size: clamp(1.12rem, 2.55vw, 1.95rem);
++  line-height: 1.2;
++  text-decoration: none;
++}
++
++.writeup-archive .writeup-link:is(:hover, :focus-visible, :active) .writeup-title {
++  color: var(--accent-bright);
++}
++
++.writeup-archive .writeup-summary {
++  margin-top: 0.55rem;
++}
++
++.writeup-archive .writeup-aside {
++  align-items: center;
++  padding: 0;
++}
++
++.writeup-archive .link-arrow {
++  display: grid;
++  place-items: center;
++  width: clamp(2rem, 4vw, 2.75rem);
++  aspect-ratio: 1;
++  border: 1px solid var(--line);
++  border-radius: 50%;
++  color: var(--accent);
++  font-size: 1rem;
++}
++
++.writeup-archive .writeup-link:is(:hover, :focus-visible, :active) .link-arrow {
++  border-color: var(--accent-line);
++  background-color: var(--surface-raised);
++  transform: none;
++}
++
++.writeup-reader-heading h1 {
++  max-width: 26ch;
++  font-size: clamp(2.15rem, 6.1vw, 5rem);
++}
++
++.writeup-reader-heading > p {
++  max-width: 57ch;
++  margin-top: clamp(0.65rem, 1.5vw, 1.1rem);
++}
++
++.writeup-reader-meta,
++.writeup-reader-meta ul {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 0.45rem 0.85rem;
++}
++
++.writeup-reader-meta {
++  margin-top: 1rem;
++}
++
++.writeup-reader-meta ul {
++  padding: 0;
++  list-style: none;
++}
++
++.writeup-reader-meta li {
++  border: 1px solid var(--line);
++  border-radius: 0.3rem;
++  padding: 0.15rem 0.45rem;
++  color: var(--accent-bright);
++  font-size: 0.8rem;
++}
++
++.writeup-reader-layout {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: clamp(1.25rem, 3.5vw, 3rem);
++  margin-block: clamp(1.35rem, 4.65vw, 3.5rem) clamp(2rem, 5vw, 4rem);
++}
++
++.writeup-outline {
++  min-width: 0;
++  color: var(--muted);
++  font-size: 0.875rem;
++}
++
++.writeup-outline--rail {
++  display: none;
++}
++
++.writeup-outline--compact {
++  width: 100%;
++  max-width: var(--writeup-measure);
++  margin-inline: auto;
++}
++
++.writeup-outline--compact,
++.writeup-body .writeup-source-index {
++  border: 1px solid var(--line);
++  border-radius: 0.5rem;
++  background: var(--surface);
++}
++
++.writeup-outline summary,
++.writeup-body .writeup-source-index summary {
++  min-height: 2.75rem;
++  padding: 0.65rem 0.9rem;
++  color: var(--ink);
++  font-weight: 700;
++  cursor: pointer;
++}
++
++.writeup-outline summary::marker,
++.writeup-body .writeup-source-index summary::marker {
++  color: var(--accent);
++}
++
++.writeup-outline-title {
++  color: var(--ink);
++  font-family: var(--writeup-mono);
++  font-size: 0.78rem;
++  font-weight: 700;
++  letter-spacing: 0.06em;
++  text-transform: uppercase;
++}
++
++.writeup-outline-nav ul {
++  padding: 0;
++  list-style: none;
++}
++
++.writeup-outline--compact .writeup-outline-nav {
++  max-height: min(52vh, 24rem);
++  overflow-y: auto;
++  border-top: 1px solid var(--line);
++  padding: 0.45rem;
++}
++
++.writeup-outline-nav a {
++  display: flex;
++  align-items: center;
++  min-height: 2.75rem;
++  border-inline-start: 2px solid transparent;
++  padding: 0.52rem 0.65rem;
++  color: var(--muted);
++  line-height: 1.35;
++  text-decoration: none;
++}
++
++.writeup-outline-nav a:focus-visible {
++  outline-offset: -2px;
++}
++
++.writeup-outline-nav li ul {
++  margin-inline-start: 0.7rem;
++  border-inline-start: 1px solid var(--line);
++  font-size: 0.815rem;
++}
++
++.writeup-outline-nav a:is(:hover, :focus-visible, [aria-current="location"]) {
++  color: var(--accent-bright);
++  background: var(--surface-raised);
++}
++
++.writeup-outline-nav a[aria-current="location"] {
++  border-color: var(--accent);
++}
++
++.writeup-outline-top {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.45rem;
++  min-height: 2.75rem;
++  color: var(--muted);
++  text-decoration: none;
++}
++
++.writeup-body.prose {
++  width: 100%;
++  min-width: 0;
++  max-width: var(--writeup-measure);
++  margin: 0 auto;
++  color: #d0d5df;
++  line-height: 1.75;
++}
++
++.writeup-body > :is(h2, h3, h4, h5, h6) {
++  color: var(--ink);
++  line-height: 1.2;
++  text-wrap: pretty;
++}
++
++.writeup-body > h2 {
++  margin-block: 1.7em 0.55em;
++  border-top: 1px solid var(--line);
++  padding-top: 0.65em;
++  font-size: clamp(1.5rem, 3vw, 2.15rem);
++}
++
++.writeup-body > h3 {
++  margin-block: 1.55em 0.45em;
++  font-size: clamp(1.2rem, 2.25vw, 1.55rem);
++  letter-spacing: -0.023em;
++}
++
++.writeup-body > .writeup-document-title {
++  border: 0;
++  padding: 0;
++  color: var(--accent-bright);
++  font-size: clamp(1rem, 1.8vw, 1.2rem);
++  letter-spacing: -0.01em;
++}
++
++.writeup-body strong {
++  color: var(--ink);
++}
++
++.writeup-body :is(ul, ol) {
++  padding-inline-start: 1.35em;
++}
++
++.writeup-body blockquote {
++  margin-inline: 0;
++  border-inline-start: 2px solid var(--accent-line);
++  padding: 0.15em 1em;
++  background: var(--surface);
++}
++
++.writeup-body hr {
++  margin-block: 2rem;
++  border: 0;
++  border-top: 1px solid var(--line);
++}
++
++.writeup-body img {
++  display: block;
++  margin-block: 1rem;
++  border: 1px solid var(--line);
++  border-radius: 0.5rem;
++  background: var(--surface);
++}
++
++.writeup-body code {
++  font-family: var(--writeup-mono);
++  font-size: 0.88em;
++}
++
++.writeup-body :not(pre) > code {
++  border: 1px solid var(--line);
++  border-radius: 0.25rem;
++  padding: 0.06em 0.25em;
++  background: var(--surface);
++  color: var(--accent-bright);
++  box-decoration-break: clone;
++}
++
++.writeup-body pre,
++.writeup-body .writeup-table {
++  max-width: 100%;
++  overflow: auto;
++  border: 1px solid var(--line);
++  border-radius: 0.5rem;
++  background: var(--surface);
++}
++
++.writeup-body pre {
++  padding: clamp(0.75rem, 2vw, 1.1rem);
++  font-size: 0.875rem;
++  line-height: 1.65;
++  overflow-wrap: normal;
++  white-space: pre;
++}
++
++.writeup-body pre code {
++  font-size: inherit;
++}
++
++.writeup-body .writeup-table {
++  margin-block: 1.25rem;
++}
++
++.writeup-table:focus-visible {
++  outline: 2px solid var(--accent-bright);
++  outline-offset: 2px;
++}
++
++.writeup-table table {
++  width: 100%;
++  border-collapse: collapse;
++  font-size: 0.875rem;
++  line-height: 1.55;
++  overflow-wrap: normal;
++}
++
++.writeup-table :is(th, td) {
++  padding: 0.62rem 0.8rem;
++  vertical-align: top;
++}
++
++.writeup-table th {
++  color: var(--ink);
++  background-color: var(--surface-raised);
++  text-align: start;
++}
++
++.writeup-table td {
++  border-top: 1px solid var(--line);
++}
++
++.writeup-body .writeup-source-index {
++  margin-block: 1.5rem;
++  font-size: 0.91rem;
++}
++
++.writeup-source-index summary h2 {
++  display: inline;
++  margin: 0;
++  font-size: inherit;
++  letter-spacing: normal;
++}
++
++.writeup-source-index > :is(ul, ol) {
++  padding-inline: 2rem 1rem;
++}
++
++.writeup-reader-footer {
++  display: flex;
++  flex-wrap: wrap;
++  justify-content: space-between;
++  gap: 0.25rem 1rem;
++  border-top: 1px solid var(--line);
++  padding-top: 0.55rem;
++}
++
++@media (min-width: 44rem) {
++  .writeup-archive-heading {
++    grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.48fr);
++  }
++
++  .writeup-archive-heading p {
++    padding-bottom: 0.4rem;
++  }
++
++  .writeup-archive-entries {
++    grid-template-columns: minmax(7rem, 0.22fr) minmax(0, 1fr);
++  }
++
++  .writeup-archive-count {
++    padding-top: clamp(1.15rem, 3vw, 2.15rem);
++  }
++}
++
++@media (min-width: 62rem) {
++  .writeup-reader-layout--indexed {
++    grid-template-columns: minmax(0, 1fr) minmax(12rem, 15.25rem);
++    column-gap: clamp(2rem, 5vw, 4.75rem);
++  }
++
++  .writeup-reader-layout--indexed .writeup-body {
++    grid-column: 1;
++    grid-row: 1;
++    margin-inline: 0 auto;
++  }
++
++  .writeup-outline--compact {
++    display: none;
++  }
++
++  .writeup-outline--rail {
++    position: sticky;
++    top: calc(var(--header-height) + 1.35rem);
++    display: grid;
++    grid-column: 2;
++    grid-row: 1;
++    grid-template-rows: auto minmax(0, 1fr) auto;
++    align-self: start;
++    gap: 0.5rem;
++    max-height: calc(100dvh - var(--header-height) - 2.7rem);
++    border-top: 2px solid var(--accent-line);
++    border-bottom: 1px solid var(--line);
++    padding-top: 0.85rem;
++  }
++
++  .writeup-outline--rail .writeup-outline-nav {
++    overflow-y: auto;
++    scrollbar-width: thin;
++  }
++
++  .writeup-outline--rail .writeup-outline-nav a {
++    min-height: 1.8rem;
++    padding-block: 0.35rem;
++  }
++}
+-- 
+2.56.1
+

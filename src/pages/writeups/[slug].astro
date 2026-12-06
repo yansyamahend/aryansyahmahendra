@@ -1,7 +1,10 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
-import DetailLayout from '../../layouts/DetailLayout.astro';
-import { publicEntries } from '../../lib/content';
+import WriteupOutline from '../../components/WriteupOutline.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { formatDate, publicEntries } from '../../lib/content';
+import { sitePath } from '../../lib/paths';
+import '../../styles/writeups.css';
 
 export async function getStaticPaths() {
   return (await publicEntries('writeups')).map((entry) => ({
@@ -15,10 +18,50 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, summary, date } = entry.data;
-const { Content } = await render(entry);
+const { title, summary, date, topics } = entry.data;
+const { Content, headings } = await render(entry);
+const outline = headings.filter(({ depth, slug }) => depth >= 2 && depth <= 3 && slug !== 'daftar-isi');
+const archivePath = sitePath('writeups/');
 ---
 
-<DetailLayout section="Writeups" {title} {summary} {date}>
-  <Content />
-</DetailLayout>
+<SiteLayout {title} description={summary}>
+  <article class="writeup-reader">
+    <a class="writeup-back" href={archivePath}><span aria-hidden="true">←</span> All writeups</a>
+    <header class="writeup-reader-heading" id="writeup-heading">
+      <h1>{title}</h1>
+      <p>{summary}</p>
+      {(date || Boolean(topics?.length)) && (
+        <div class="writeup-reader-meta">
+          {date && <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
+          {!!topics?.length && <ul role="list" aria-label="Topics">{topics.map((topic) => <li>{topic}</li>)}</ul>}
+        </div>
+      )}
+    </header>
+    <div class:list={['writeup-reader-layout', { 'writeup-reader-layout--indexed': outline.length }]}>
+      {outline.length > 0 && (
+        <>
+          <aside class="writeup-outline writeup-outline--rail">
+            <p class="writeup-outline-title">On this page</p>
+            <WriteupOutline headings={outline} />
+            <a class="writeup-outline-top" href="#writeup-heading"><span aria-hidden="true">↑</span> Back to article top</a>
+          </aside>
+          <details class="writeup-outline writeup-outline--compact" data-writeup-outline>
+            <summary>On this page</summary>
+            <WriteupOutline headings={outline} />
+          </details>
+        </>
+      )}
+      <div class="prose writeup-body">
+        <Content />
+      </div>
+    </div>
+    <footer class="writeup-reader-footer">
+      <a class="writeup-back" href={archivePath}><span aria-hidden="true">←</span> All writeups</a>
+      <a class="writeup-back" href="#writeup-heading"><span aria-hidden="true">↑</span> Back to article top</a>
+    </footer>
+  </article>
+</SiteLayout>
+
+<script>
+  import '../../scripts/writeup-outline';
+</script>
