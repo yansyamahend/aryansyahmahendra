@@ -1,6 +1,10 @@
 ---
 title: FINAL DISKOMINFO SEMARANG | CYBER FRONTIER 2026
 summary: THE BEST OSINT ANALYST
+cardTitle: Cyber Frontier 2026 Final
+cardSummary: An OSINT archive audit based on document revisions, email, and image metadata.
+cover: ../../assets/writeups/cyber-frontier.webp
+topics: [OSINT]
 draft: false
 ---
 

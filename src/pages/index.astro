@@ -11,6 +11,7 @@ import { getCvHref } from '../lib/contact';
 import { publicEntries } from '../lib/content';
 import { sitePath } from '../lib/paths';
 import { focusRoles, profile } from '../profile';
+import '../styles/writeup-listings.css';
 
 const [projects, achievements, writeups] = await Promise.all([
   publicEntries('projects'),
@@ -100,9 +101,9 @@ const [firstName, ...lastNames] = profile.name.split(' ');
     <section class="home-section writeups-section" id="writeups" aria-labelledby="writeups-title" tabindex="-1">
       <div class="section-heading">
         <h2 class="section-title" id="writeups-title">Writeups</h2>
-        <a class="text-link archive-link" href={sitePath('writeups/')}>All writeups</a>
+        <a class="writeup-archive-link" href={sitePath('writeups/')}>All writeups <span aria-hidden="true">→</span></a>
       </div>
-      <WriteupList entries={recentWriteups} heading="h3" showTopics={false} />
+      <WriteupList entries={recentWriteups} heading="h3" />
     </section>
   )}
 </SiteLayout>

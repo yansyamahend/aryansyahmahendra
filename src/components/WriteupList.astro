@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/content';
 import { sitePath } from '../lib/paths';
@@ -6,30 +7,38 @@ import { sitePath } from '../lib/paths';
 interface Props {
   entries: CollectionEntry<'writeups'>[];
   heading?: 'h2' | 'h3';
-  showTopics?: boolean;
 }
 
-const { entries, heading: Heading = 'h2', showTopics = true } = Astro.props;
+const { entries, heading: Heading = 'h2' } = Astro.props;
 ---
 
-<ul class="rows writeup-list" role="list">
-  {entries.map(({ id, data }) => (
-    <li>
-      <a class="writeup-link" href={sitePath(`writeups/${id}/`)}>
-        <div class="writeup-copy">
-          <Heading class="writeup-title">{data.title}</Heading>
-          <p class="writeup-summary">{data.summary}</p>
-          {showTopics && Boolean(data.topics?.length) && (
-            <div class="writeup-meta">
-              {data.topics?.map((topic) => <span>{topic}</span>)}
-            </div>
-          )}
-        </div>
-        <div class="writeup-aside">
-          {data.date && <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>}
-          <span class="link-arrow" aria-hidden="true">→</span>
-        </div>
-      </a>
-    </li>
-  ))}
+<ul class="writeup-list" role="list">
+  {entries.map(({ id, data }) => {
+    const { title, summary, cardTitle, cardSummary, cover, date, topics = [] } = data;
+    const dateLabel = date && formatDate(date);
+    const searchText = [title, cardTitle, summary, cardSummary, dateLabel, ...topics].filter(Boolean).join(' ');
+
+    return (
+      <li data-writeup-search-text={searchText}>
+        <a class="writeup-link" href={sitePath(`writeups/${id}/`)}>
+          <div class="writeup-card-cover" aria-hidden="true">
+            {cover ? (
+              <Image src={cover} alt="" width={200} widths={[112, 200, 320]} sizes="(min-width: 48rem) 150px, 68px" decoding="async" />
+            ) : <span class="writeup-cover-placeholder"></span>}
+          </div>
+          <div class="writeup-card-content">
+            {(topics[0] || date) && (
+              <div class="writeup-meta">
+                {topics[0] && <span>{topics[0]}</span>}
+                {date && <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>}
+              </div>
+            )}
+            <Heading class="writeup-title">{cardTitle ?? title}</Heading>
+            <p class="writeup-summary">{cardSummary ?? summary}</p>
+            <span class="writeup-card-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </li>
+    );
+  })}
 </ul>
