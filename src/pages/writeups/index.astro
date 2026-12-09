@@ -1,40 +1,21 @@
 ---
+import CollectionArchive from '../../components/CollectionArchive.astro';
 import WriteupList from '../../components/WriteupList.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { publicEntries } from '../../lib/content';
-import { sitePath } from '../../lib/paths';
 import { profile } from '../../profile';
-import '../../styles/writeup-listings.css';
 
 const writeups = await publicEntries('writeups');
 ---
 
 <SiteLayout title="Writeups" description={`Writeups by ${profile.name}.`}>
-  <section class="writeup-archive" aria-labelledby="archive-title" data-writeup-archive>
-    <a class="writeup-archive-link writeup-home-link" href={sitePath()}><span aria-hidden="true">←</span> Home</a>
-    <header class="writeup-archive-heading">
-      <div>
-        <h1 id="archive-title">Writeups</h1>
-        <p>Cybersecurity competition walkthroughs and investigation reports.</p>
-      </div>
-      {writeups.length > 0 && (
-        <form class="writeup-search" role="search" aria-label="Writeup archive" data-writeup-search hidden>
-          <label class="writeup-search-label" for="writeup-query">Search writeups</label>
-          <input id="writeup-query" type="search" placeholder="Search writeups" enterkeyhint="search" />
-          <button class="writeup-search-clear" type="button" data-writeup-clear hidden>Clear</button>
-        </form>
-      )}
-    </header>
-    {writeups.length > 0 ? (
-      <>
-        <p class="writeup-archive-count" role="status" data-writeup-count>{writeups.length} {writeups.length === 1 ? 'writeup' : 'writeups'}</p>
-        <WriteupList entries={writeups} />
-        <p class="writeup-archive-empty" data-writeup-empty hidden>No writeups match your search.</p>
-      </>
-    ) : <p class="writeup-archive-empty">No published writeups yet.</p>}
-  </section>
+  <CollectionArchive
+    title="Writeups"
+    description="Cybersecurity competition walkthroughs and investigation reports."
+    count={writeups.length}
+    itemLabel="writeup"
+    emptyMessage="No published writeups yet."
+  >
+    <WriteupList entries={writeups} />
+  </CollectionArchive>
 </SiteLayout>
-
-<script>
-  import '../../scripts/writeup-search';
-</script>

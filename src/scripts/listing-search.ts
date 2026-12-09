@@ -1,16 +1,16 @@
-const archive = document.querySelector('[data-writeup-archive]');
+const archive = document.querySelector('[data-listing-archive]');
 
 if (archive) {
-  const search = archive.querySelector<HTMLFormElement>('[data-writeup-search]');
+  const search = archive.querySelector<HTMLFormElement>('[data-listing-search]');
   const query = search?.querySelector<HTMLInputElement>('input');
-  const clear = search?.querySelector<HTMLButtonElement>('[data-writeup-clear]');
-  const count = archive.querySelector('[data-writeup-count]');
-  const empty = archive.querySelector<HTMLElement>('[data-writeup-empty]');
+  const clear = search?.querySelector<HTMLButtonElement>('[data-listing-clear]');
+  const count = archive.querySelector<HTMLElement>('[data-listing-count]');
+  const empty = archive.querySelector<HTMLElement>('[data-listing-empty]');
 
   if (search && query && clear && count && empty) {
-    const entries = Array.from(archive.querySelectorAll<HTMLElement>('[data-writeup-search-text]'), (element) => ({
+    const entries = Array.from(archive.querySelectorAll<HTMLElement>('[data-listing-text]'), (element) => ({
       element,
-      text: (element.dataset.writeupSearchText ?? '').toLowerCase(),
+      text: (element.dataset.listingText ?? '').toLowerCase(),
     }));
 
     const filter = () => {
@@ -23,7 +23,7 @@ if (archive) {
         if (visible) matches++;
       }
 
-      const label = `${matches} ${matches === 1 ? 'writeup' : 'writeups'}`;
+      const label = `${matches} ${matches === 1 ? count.dataset.singular : count.dataset.plural}`;
       if (count.textContent !== label) count.textContent = label;
       empty.hidden = matches > 0;
       clear.hidden = query.value.length === 0;

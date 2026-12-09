@@ -1,7 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { formatDate } from '../lib/content';
+import ListingCard from './ListingCard.astro';
 import { sitePath } from '../lib/paths';
 
 interface Props {
@@ -9,36 +8,20 @@ interface Props {
   heading?: 'h2' | 'h3';
 }
 
-const { entries, heading: Heading = 'h2' } = Astro.props;
+const { entries, heading = 'h2' } = Astro.props;
 ---
 
-<ul class="writeup-list" role="list">
-  {entries.map(({ id, data }) => {
-    const { title, summary, cardTitle, cardSummary, cover, date, topics = [] } = data;
-    const dateLabel = date && formatDate(date);
-    const searchText = [title, cardTitle, summary, cardSummary, dateLabel, ...topics].filter(Boolean).join(' ');
-
-    return (
-      <li data-writeup-search-text={searchText}>
-        <a class="writeup-link" href={sitePath(`writeups/${id}/`)}>
-          <div class="writeup-card-cover" aria-hidden="true">
-            {cover ? (
-              <Image src={cover} alt="" width={200} widths={[112, 200, 320]} sizes="(min-width: 48rem) 150px, 68px" decoding="async" />
-            ) : <span class="writeup-cover-placeholder"></span>}
-          </div>
-          <div class="writeup-card-content">
-            {(topics[0] || date) && (
-              <div class="writeup-meta">
-                {topics[0] && <span>{topics[0]}</span>}
-                {date && <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>}
-              </div>
-            )}
-            <Heading class="writeup-title">{cardTitle ?? title}</Heading>
-            <p class="writeup-summary">{cardSummary ?? summary}</p>
-            <span class="writeup-card-arrow" aria-hidden="true">→</span>
-          </div>
-        </a>
-      </li>
-    );
-  })}
+<ul class="listing-grid" role="list">
+  {entries.map(({ id, data }) => (
+    <ListingCard
+      title={data.cardTitle ?? data.title}
+      summary={data.cardSummary ?? data.summary}
+      cover={data.cover}
+      href={sitePath(`writeups/${id}/`)}
+      {heading}
+      label={data.topics?.[0]}
+      date={data.date}
+      searchTerms={[data.title, data.summary, ...(data.topics ?? [])]}
+    />
+  ))}
 </ul>

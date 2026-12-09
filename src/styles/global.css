@@ -127,7 +127,7 @@ a {
   color: var(--accent);
 }
 
-.nav-links, .rows, .project-list, .achievement-list, .social-links {
+.nav-links, .project-list, .achievement-list, .social-links {
   padding: 0;
   list-style: none;
 }
@@ -743,29 +743,15 @@ a {
   font-size: clamp(1.05rem, 1.75vw, 1.28rem);
 }
 
-.achievement-meta, .achievement-name p {
+.achievement-name p {
   margin-top: 0.35rem;
 }
 
-.evidence-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  min-height: 2.75rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 0.3rem;
-}
-
-.evidence-link:is(:hover, :focus-visible, :active) {
-  color: var(--ink);
-  background-color: #2b3d57;
-}
-
-time, .archive-link, .evidence-link {
+time {
   font-size: 0.875rem;
 }
 
-time, .achievement-name p, .index-row p {
+time, .achievement-name p {
   color: var(--muted);
 }
 
@@ -797,19 +783,6 @@ time, .achievement-name p, .index-row p {
 
 .about-copy p + p {
   margin-top: 0.65em;
-}
-
-.index-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.35rem 1rem;
-  padding-block: 0.9rem;
-  border-top: 1px solid var(--line);
-}
-
-.rows > li:last-child {
-  border-bottom: 1px solid var(--line);
 }
 
 .detail {
@@ -844,22 +817,6 @@ time, .achievement-name p, .index-row p {
 
 .project-detail h1 {
   font-size: clamp(2.3rem, 5vw, 4.6rem);
-}
-
-.archive h1 {
-  margin-bottom: 1.65rem;
-}
-
-.archive-achievement {
-  grid-template-columns: 3.2rem minmax(0, 1fr);
-}
-
-.archive-achievement .rank {
-  color: var(--accent);
-  font-size: 1.2rem;
-  font-weight: 760;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
 }
 
 .prose {
@@ -994,7 +951,7 @@ time, .achievement-name p, .index-row p {
     50% { opacity: 0; }
   }
 
-  .button, .menu-toggle, .nav-links a, .social-link, .evidence-link, .project-link, .compact-project {
+  .button, .menu-toggle, .nav-links a, .social-link, .project-link, .compact-project {
     transition: color 155ms ease, background-color 155ms ease, border-color 155ms ease;
   }
 

@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { formatDate } from '../lib/content';
+
+interface Props {
+  title: string;
+  summary?: string;
+  cover?: ImageMetadata | string;
+  kind?: 'writeup' | 'achievement' | 'project';
+  href?: string;
+  action?: string;
+  heading?: 'h2' | 'h3';
+  label?: string;
+  date?: Date;
+  searchTerms?: string[];
+}
+
+const { title, summary, cover, kind = 'writeup', href, action, heading: Heading = 'h2', label, date, searchTerms = [] } = Astro.props;
+const Card = href ? 'a' : 'div';
+const dateLabel = date && formatDate(date);
+const searchText = [title, summary, label, dateLabel, ...searchTerms].filter(Boolean).join(' ');
+const screenshot = kind === 'project' && Boolean(cover);
+const widths = screenshot ? [160, 360, 720] : [112, 200, 320];
+const sizes = screenshot ? '(min-width: 48rem) min(33vw, 370px), 68px' : '(min-width: 48rem) 150px, 68px';
+---
+
+<li data-listing-text={searchText}>
+  <Card class:list={['listing-card', `listing-card--${kind}`, { 'listing-card--link': href }]} href={href}>
+    <div class:list={['listing-card-cover', { 'listing-card-cover--screenshot': screenshot }]} aria-hidden="true">
+      {typeof cover === 'string' ? (
+        <img src={cover} alt="" width="150" height="150" loading="lazy" decoding="async" />
+      ) : cover ? (
+        <Image src={cover} alt="" width={Math.min(cover.width, screenshot ? 360 : 200)} {widths} {sizes} loading="lazy" decoding="async" />
+      ) : <span class="listing-cover-placeholder"></span>}
+    </div>
+    <div class="listing-card-content">
+      {(label || date) && (
+        <div class="listing-card-meta">
+          {label && <span>{label}</span>}
+          {date && <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>}
+        </div>
+      )}
+      <Heading class="listing-card-title">{title}</Heading>
+      {summary && <p class="listing-card-summary">{summary}</p>}
+      {action && <span class="listing-card-action">{action}</span>}
+      {href && <span class="listing-card-arrow" aria-hidden="true">{action ? '↗' : '→'}</span>}
+    </div>
+  </Card>
+</li>

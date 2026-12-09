@@ -1,0 +1,46 @@
+---
+import { sitePath } from '../lib/paths';
+import '../styles/listings.css';
+
+interface Props {
+  title: string;
+  description: string;
+  count: number;
+  itemLabel: string;
+  emptyMessage: string;
+}
+
+const { title, description, count, itemLabel, emptyMessage } = Astro.props;
+const pluralLabel = title.toLowerCase();
+const searchLabel = `Search ${pluralLabel}`;
+---
+
+<section class="listing-archive" aria-labelledby="archive-title" data-listing-archive>
+  <a class="listing-archive-link listing-home-link" href={sitePath()}><span aria-hidden="true">←</span> Home</a>
+  <header class="listing-archive-heading">
+    <div>
+      <h1 id="archive-title">{title}</h1>
+      <p>{description}</p>
+    </div>
+    {count > 0 && (
+      <form class="listing-search" role="search" aria-label={`${title} archive`} data-listing-search hidden>
+        <label class="listing-search-label" for="listing-query">{searchLabel}</label>
+        <input id="listing-query" type="search" placeholder={searchLabel} enterkeyhint="search" />
+        <button class="listing-search-clear" type="button" data-listing-clear hidden>Clear</button>
+      </form>
+    )}
+  </header>
+  {count > 0 ? (
+    <>
+      <p class="listing-archive-count" role="status" data-listing-count data-singular={itemLabel} data-plural={pluralLabel}>
+        {`${count} ${count === 1 ? itemLabel : pluralLabel}`}
+      </p>
+      <slot />
+      <p class="listing-archive-empty" data-listing-empty hidden>No {pluralLabel} match your search.</p>
+    </>
+  ) : <p class="listing-archive-empty">{emptyMessage}</p>}
+</section>
+
+<script>
+  import '../scripts/listing-search';
+</script>

@@ -59,36 +59,7 @@ export const profile = {
     description: 'Mengidentifikasi kendala dalam proses rekapitulasi berkas pendaftaran kuliah siswa yang sebelumnya dilakukan secara manual menggunakan Google Drive. Berinisiatif merancang dan mengembangkan aplikasi berbasis web untuk mempermudah pengelolaan data pendaftaran siswa ke Perguruan Tinggi Negeri (PTN), Perguruan Tinggi Swasta (PTS), dan sekolah kedinasan (IKDIN).',
   },
 
-  {
-    title: 'Advanced Web Pentest Instructor',
-    company: 'Xechcybersecurity',
-    logo: 'xechcybersecurity.jpg',
-    employmentType: 'WFA/WFC',
-    period: 'January 2026 – Present',
-    location: 'Semarang, Central Java, Indonesia',
-    workMode: 'Remote',
-    description: 'Berperan dalam kegiatan pembelajaran Web Penetration Testing dengan fokus pada praktik langsung, pengembangan materi, dan pendampingan peserta dalam mempelajari keamanan aplikasi web.',
-  },
-  {
-    title: 'CTF Instructor',
-    company: 'Hackta Camp',
-    logo: 'hackta-camp.png',
-    employmentType: 'WFA/WFC',
-    period: 'Oktober 2026 – Present',
-    location: 'Mojokerto, East Java, Indonesia',
-    workMode: 'Remote',
-    description: 'Berperan dalam kegiatan pembelajaran Capture The Flag (CTF) untuk membantu peserta mengembangkan kemampuan teknis cybersecurity, berpikir analitis, dan menyelesaikan tantangan keamanan melalui pendekatan praktis.',
-  },
-  {
-    title: 'Fullstack Web Developer',
-    company: 'MA Amanatul Ummah Pacet',
-    logo: 'ma-au.jpg',
-    employmentType: 'WFA',
-    period: 'Juli 2025 – Juli 2026',
-    location: 'Mojokerto, East Java, Indonesia',
-    workMode: 'Onsite',
-    description: 'Mengidentifikasi kendala dalam proses rekapitulasi berkas pendaftaran kuliah siswa yang sebelumnya dilakukan secara manual menggunakan Google Drive. Berinisiatif merancang dan mengembangkan aplikasi berbasis web untuk mempermudah pengelolaan data pendaftaran siswa ke Perguruan Tinggi Negeri (PTN), Perguruan Tinggi Swasta (PTS), dan sekolah kedinasan (IKDIN).',
-  },
+  
   
   ] satisfies ExperienceEntry[],
   contact: {

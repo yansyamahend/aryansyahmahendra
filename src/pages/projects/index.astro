@@ -1,5 +1,6 @@
 ---
-import ProjectList from '../../components/ProjectList.astro';
+import CollectionArchive from '../../components/CollectionArchive.astro';
+import ListingCard from '../../components/ListingCard.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { publicEntries } from '../../lib/content';
 import { sitePath } from '../../lib/paths';
@@ -9,9 +10,26 @@ const projects = await publicEntries('projects');
 ---
 
 <SiteLayout title="Projects" description={`Projects by ${profile.name}.`}>
-  <section class="detail archive" aria-labelledby="archive-title">
-    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
-    <h1 id="archive-title">Projects</h1>
-    {projects.length > 0 ? <ProjectList entries={projects} heading="h2" /> : <p>No public projects yet.</p>}
-  </section>
+  <CollectionArchive
+    title="Projects"
+    description="Case studies in web development, campus tools, and application security."
+    count={projects.length}
+    itemLabel="project"
+    emptyMessage="No public projects yet."
+  >
+    <ul class="listing-grid" role="list">
+      {projects.map(({ id, data }) => (
+        <ListingCard
+          kind="project"
+          title={data.title}
+          summary={data.summary}
+          cover={data.screenshot?.src}
+          label={data.status}
+          date={data.date}
+          href={sitePath(`projects/${id}/`)}
+          searchTerms={data.role ? [data.role] : []}
+        />
+      ))}
+    </ul>
+  </CollectionArchive>
 </SiteLayout>

@@ -1,34 +1,34 @@
 ---
+import CollectionArchive from '../../components/CollectionArchive.astro';
+import ListingCard from '../../components/ListingCard.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { formatDate, formatRank, publicEntries } from '../../lib/content';
-import { sitePath } from '../../lib/paths';
+import { formatRank, publicEntries } from '../../lib/content';
 import { profile } from '../../profile';
 
 const achievements = await publicEntries('achievements');
 ---
 
 <SiteLayout title="Achievements" description={`Competition results and achievements by ${profile.name}.`}>
-  <section class="detail archive" aria-labelledby="archive-title">
-    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
-    <h1 id="archive-title">Achievements</h1>
-    {achievements.length > 0 ? (
-      <ul class="rows" role="list">
-        {achievements.map(({ data }) => (
-          <li class="index-row archive-achievement">
-            <span class="rank">{data.rankLabel ?? formatRank(data.rank!)}</span>
-            <div class="achievement-name">
-              <h2>{data.title}</h2>
-              {data.summary && <p>{data.summary}</p>}
-              {(data.date || data.evidenceUrl) && (
-                <div class="achievement-meta">
-                  {data.date && <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>}
-                  {data.evidenceUrl && <a class="text-link evidence-link" href={data.evidenceUrl} aria-label={`Evidence for ${data.title}`}>Evidence <span aria-hidden="true">↗</span></a>}
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    ) : <p>No achievements yet.</p>}
-  </section>
+  <CollectionArchive
+    title="Achievements"
+    description="Competition results and placements in cybersecurity events."
+    count={achievements.length}
+    itemLabel="achievement"
+    emptyMessage="No achievements yet."
+  >
+    <ul class="listing-grid" role="list">
+      {achievements.map(({ data }) => (
+        <ListingCard
+          kind="achievement"
+          title={data.title}
+          summary={data.summary}
+          cover={data.logo}
+          label={data.rankLabel ?? `${formatRank(data.rank!)} Place`}
+          date={data.date}
+          href={data.evidenceUrl}
+          action={data.evidenceUrl ? 'View evidence' : undefined}
+        />
+      ))}
+    </ul>
+  </CollectionArchive>
 </SiteLayout>

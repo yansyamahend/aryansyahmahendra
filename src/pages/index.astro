@@ -11,7 +11,7 @@ import { getCvHref } from '../lib/contact';
 import { publicEntries } from '../lib/content';
 import { sitePath } from '../lib/paths';
 import { focusRoles, profile } from '../profile';
-import '../styles/writeup-listings.css';
+import '../styles/listings.css';
 
 const [projects, achievements, writeups] = await Promise.all([
   publicEntries('projects'),
@@ -58,9 +58,9 @@ const [firstName, ...lastNames] = profile.name.split(' ');
 
   {featured && (
     <section class="home-section" id="projects" aria-labelledby="projects-title" tabindex="-1">
-      <div class="section-heading">
+      <div class="section-heading listing-section-heading">
         <h2 class="section-title" id="projects-title">Projects</h2>
-        {projects.length > 3 && <a class="text-link archive-link" href={sitePath('projects/')}>All projects</a>}
+        <a class="listing-archive-link" href={sitePath('projects/')}>All projects <span aria-hidden="true">→</span></a>
       </div>
       <ProjectCard project={featured} />
       {additionalProjects.length > 0 && (
@@ -73,9 +73,9 @@ const [firstName, ...lastNames] = profile.name.split(' ');
 
   {homeAchievements.length > 0 && (
     <section class="home-section" id="achievements" aria-labelledby="achievements-title" tabindex="-1">
-      <div class="section-heading">
+      <div class="section-heading listing-section-heading">
         <h2 class="section-title" id="achievements-title">Achievements</h2>
-        <a class="text-link archive-link" href={sitePath('achievements/')}>All achievements</a>
+        <a class="listing-archive-link" href={sitePath('achievements/')}>All achievements <span aria-hidden="true">→</span></a>
       </div>
       <ul class="achievement-list" role="list">
         {homeAchievements.map((achievement) => <AchievementCard {achievement} />)}
@@ -99,9 +99,9 @@ const [firstName, ...lastNames] = profile.name.split(' ');
 
   {recentWriteups.length > 0 && (
     <section class="home-section writeups-section" id="writeups" aria-labelledby="writeups-title" tabindex="-1">
-      <div class="section-heading">
+      <div class="section-heading listing-section-heading">
         <h2 class="section-title" id="writeups-title">Writeups</h2>
-        <a class="writeup-archive-link" href={sitePath('writeups/')}>All writeups <span aria-hidden="true">→</span></a>
+        <a class="listing-archive-link" href={sitePath('writeups/')}>All writeups <span aria-hidden="true">→</span></a>
       </div>
       <WriteupList entries={recentWriteups} heading="h3" />
     </section>

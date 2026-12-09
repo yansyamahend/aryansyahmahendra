@@ -1,0 +1,939 @@
+diff --git a/src/components/CollectionArchive.astro b/src/components/CollectionArchive.astro
+new file mode 100644
+index 0000000000000000000000000000000000000000..b93efbedc444720abc128d7d47a15fb1113c8d00
+--- /dev/null
++++ b/src/components/CollectionArchive.astro
+@@ -0,0 +1,46 @@
++---
++import { sitePath } from '../lib/paths';
++import '../styles/listings.css';
++
++interface Props {
++  title: string;
++  description: string;
++  count: number;
++  itemLabel: string;
++  emptyMessage: string;
++}
++
++const { title, description, count, itemLabel, emptyMessage } = Astro.props;
++const pluralLabel = title.toLowerCase();
++const searchLabel = `Search ${pluralLabel}`;
++---
++
++<section class="listing-archive" aria-labelledby="archive-title" data-listing-archive>
++  <a class="listing-archive-link listing-home-link" href={sitePath()}><span aria-hidden="true">←</span> Home</a>
++  <header class="listing-archive-heading">
++    <div>
++      <h1 id="archive-title">{title}</h1>
++      <p>{description}</p>
++    </div>
++    {count > 0 && (
++      <form class="listing-search" role="search" aria-label={`${title} archive`} data-listing-search hidden>
++        <label class="listing-search-label" for="listing-query">{searchLabel}</label>
++        <input id="listing-query" type="search" placeholder={searchLabel} enterkeyhint="search" />
++        <button class="listing-search-clear" type="button" data-listing-clear hidden>Clear</button>
++      </form>
++    )}
++  </header>
++  {count > 0 ? (
++    <>
++      <p class="listing-archive-count" role="status" data-listing-count data-singular={itemLabel} data-plural={pluralLabel}>
++        {`${count} ${count === 1 ? itemLabel : pluralLabel}`}
++      </p>
++      <slot />
++      <p class="listing-archive-empty" data-listing-empty hidden>No {pluralLabel} match your search.</p>
++    </>
++  ) : <p class="listing-archive-empty">{emptyMessage}</p>}
++</section>
++
++<script>
++  import '../scripts/listing-search';
++</script>
+diff --git a/src/components/ListingCard.astro b/src/components/ListingCard.astro
+new file mode 100644
+index 0000000000000000000000000000000000000000..223102133ba9b044a3180c6ba443192b8b2edba3
+--- /dev/null
++++ b/src/components/ListingCard.astro
+@@ -0,0 +1,50 @@
++---
++import { Image } from 'astro:assets';
++import type { ImageMetadata } from 'astro';
++import { formatDate } from '../lib/content';
++
++interface Props {
++  title: string;
++  summary?: string;
++  cover?: ImageMetadata | string;
++  kind?: 'writeup' | 'achievement' | 'project';
++  href?: string;
++  action?: string;
++  heading?: 'h2' | 'h3';
++  label?: string;
++  date?: Date;
++  searchTerms?: string[];
++}
++
++const { title, summary, cover, kind = 'writeup', href, action, heading: Heading = 'h2', label, date, searchTerms = [] } = Astro.props;
++const Card = href ? 'a' : 'div';
++const dateLabel = date && formatDate(date);
++const searchText = [title, summary, label, dateLabel, ...searchTerms].filter(Boolean).join(' ');
++const screenshot = kind === 'project' && Boolean(cover);
++const widths = screenshot ? [160, 360, 720] : [112, 200, 320];
++const sizes = screenshot ? '(min-width: 48rem) min(33vw, 370px), 68px' : '(min-width: 48rem) 150px, 68px';
++---
++
++<li data-listing-text={searchText}>
++  <Card class:list={['listing-card', `listing-card--${kind}`, { 'listing-card--link': href }]} href={href}>
++    <div class:list={['listing-card-cover', { 'listing-card-cover--screenshot': screenshot }]} aria-hidden="true">
++      {typeof cover === 'string' ? (
++        <img src={cover} alt="" width="150" height="150" loading="lazy" decoding="async" />
++      ) : cover ? (
++        <Image src={cover} alt="" width={Math.min(cover.width, screenshot ? 360 : 200)} {widths} {sizes} loading="lazy" decoding="async" />
++      ) : <span class="listing-cover-placeholder"></span>}
++    </div>
++    <div class="listing-card-content">
++      {(label || date) && (
++        <div class="listing-card-meta">
++          {label && <span>{label}</span>}
++          {date && <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>}
++        </div>
++      )}
++      <Heading class="listing-card-title">{title}</Heading>
++      {summary && <p class="listing-card-summary">{summary}</p>}
++      {action && <span class="listing-card-action">{action}</span>}
++      {href && <span class="listing-card-arrow" aria-hidden="true">{action ? '↗' : '→'}</span>}
++    </div>
++  </Card>
++</li>
+diff --git a/src/components/WriteupList.astro b/src/components/WriteupList.astro
+index 47a6b38a9a0b303287ee21d6d874faf4a1fa4d62..52717a078415350bd6307eac7ec7ca79c0cafa8b 100644
+--- a/src/components/WriteupList.astro
++++ b/src/components/WriteupList.astro
+@@ -1,7 +1,6 @@
+ ---
+-import { Image } from 'astro:assets';
+ import type { CollectionEntry } from 'astro:content';
+-import { formatDate } from '../lib/content';
++import ListingCard from './ListingCard.astro';
+ import { sitePath } from '../lib/paths';
+ 
+ interface Props {
+@@ -9,36 +8,20 @@ interface Props {
+   heading?: 'h2' | 'h3';
+ }
+ 
+-const { entries, heading: Heading = 'h2' } = Astro.props;
++const { entries, heading = 'h2' } = Astro.props;
+ ---
+ 
+-<ul class="writeup-list" role="list">
+-  {entries.map(({ id, data }) => {
+-    const { title, summary, cardTitle, cardSummary, cover, date, topics = [] } = data;
+-    const dateLabel = date && formatDate(date);
+-    const searchText = [title, cardTitle, summary, cardSummary, dateLabel, ...topics].filter(Boolean).join(' ');
+-
+-    return (
+-      <li data-writeup-search-text={searchText}>
+-        <a class="writeup-link" href={sitePath(`writeups/${id}/`)}>
+-          <div class="writeup-card-cover" aria-hidden="true">
+-            {cover ? (
+-              <Image src={cover} alt="" width={200} widths={[112, 200, 320]} sizes="(min-width: 48rem) 150px, 68px" decoding="async" />
+-            ) : <span class="writeup-cover-placeholder"></span>}
+-          </div>
+-          <div class="writeup-card-content">
+-            {(topics[0] || date) && (
+-              <div class="writeup-meta">
+-                {topics[0] && <span>{topics[0]}</span>}
+-                {date && <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>}
+-              </div>
+-            )}
+-            <Heading class="writeup-title">{cardTitle ?? title}</Heading>
+-            <p class="writeup-summary">{cardSummary ?? summary}</p>
+-            <span class="writeup-card-arrow" aria-hidden="true">→</span>
+-          </div>
+-        </a>
+-      </li>
+-    );
+-  })}
++<ul class="listing-grid" role="list">
++  {entries.map(({ id, data }) => (
++    <ListingCard
++      title={data.cardTitle ?? data.title}
++      summary={data.cardSummary ?? data.summary}
++      cover={data.cover}
++      href={sitePath(`writeups/${id}/`)}
++      {heading}
++      label={data.topics?.[0]}
++      date={data.date}
++      searchTerms={[data.title, data.summary, ...(data.topics ?? [])]}
++    />
++  ))}
+ </ul>
+diff --git a/src/content/achievements/01-cyberfrontier-2026.md b/src/content/achievements/01-cyberfrontier-2026.md
+index 33fbcdcc521c38354bebb486eb4fcc855d13f9d7..408564f0a179a53f0ba08c35cb6344205b85255f 100644
+--- a/src/content/achievements/01-cyberfrontier-2026.md
++++ b/src/content/achievements/01-cyberfrontier-2026.md
+@@ -3,5 +3,5 @@ title: CyberFrontier 2026
+ rank: 2
+ featured: true
+ summary: A cybersecurity competition supported by Diskominfo Kota Semarang.
+-logo: https://cyberfrontiersemarang.city/image/cf.png
++logo: ../../assets/writeups/cyber-frontier.webp
+ ---
+diff --git a/src/pages/achievements/index.astro b/src/pages/achievements/index.astro
+index 55b3be62b43a18a83c0e6411a98dd4d1ebd83456..a201b74bc260eefcd6673eb82ddeb448c33335cb 100644
+--- a/src/pages/achievements/index.astro
++++ b/src/pages/achievements/index.astro
+@@ -1,34 +1,34 @@
+ ---
++import CollectionArchive from '../../components/CollectionArchive.astro';
++import ListingCard from '../../components/ListingCard.astro';
+ import SiteLayout from '../../layouts/SiteLayout.astro';
+-import { formatDate, formatRank, publicEntries } from '../../lib/content';
+-import { sitePath } from '../../lib/paths';
++import { formatRank, publicEntries } from '../../lib/content';
+ import { profile } from '../../profile';
+ 
+ const achievements = await publicEntries('achievements');
+ ---
+ 
+ <SiteLayout title="Achievements" description={`Competition results and achievements by ${profile.name}.`}>
+-  <section class="detail archive" aria-labelledby="archive-title">
+-    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
+-    <h1 id="archive-title">Achievements</h1>
+-    {achievements.length > 0 ? (
+-      <ul class="rows" role="list">
+-        {achievements.map(({ data }) => (
+-          <li class="index-row archive-achievement">
+-            <span class="rank">{data.rankLabel ?? formatRank(data.rank!)}</span>
+-            <div class="achievement-name">
+-              <h2>{data.title}</h2>
+-              {data.summary && <p>{data.summary}</p>}
+-              {(data.date || data.evidenceUrl) && (
+-                <div class="achievement-meta">
+-                  {data.date && <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>}
+-                  {data.evidenceUrl && <a class="text-link evidence-link" href={data.evidenceUrl} aria-label={`Evidence for ${data.title}`}>Evidence <span aria-hidden="true">↗</span></a>}
+-                </div>
+-              )}
+-            </div>
+-          </li>
+-        ))}
+-      </ul>
+-    ) : <p>No achievements yet.</p>}
+-  </section>
++  <CollectionArchive
++    title="Achievements"
++    description="Competition results and placements in cybersecurity events."
++    count={achievements.length}
++    itemLabel="achievement"
++    emptyMessage="No achievements yet."
++  >
++    <ul class="listing-grid" role="list">
++      {achievements.map(({ data }) => (
++        <ListingCard
++          kind="achievement"
++          title={data.title}
++          summary={data.summary}
++          cover={data.logo}
++          label={data.rankLabel ?? `${formatRank(data.rank!)} Place`}
++          date={data.date}
++          href={data.evidenceUrl}
++          action={data.evidenceUrl ? 'View evidence' : undefined}
++        />
++      ))}
++    </ul>
++  </CollectionArchive>
+ </SiteLayout>
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index 97e0b00d90768a153b8125ae37d04b25d5848700..84afda7ddc5cd5bfd9ab80d27b45ec90d55cdea8 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -11,7 +11,7 @@ import { getCvHref } from '../lib/contact';
+ import { publicEntries } from '../lib/content';
+ import { sitePath } from '../lib/paths';
+ import { focusRoles, profile } from '../profile';
+-import '../styles/writeup-listings.css';
++import '../styles/listings.css';
+ 
+ const [projects, achievements, writeups] = await Promise.all([
+   publicEntries('projects'),
+@@ -58,9 +58,9 @@ const [firstName, ...lastNames] = profile.name.split(' ');
+ 
+   {featured && (
+     <section class="home-section" id="projects" aria-labelledby="projects-title" tabindex="-1">
+-      <div class="section-heading">
++      <div class="section-heading listing-section-heading">
+         <h2 class="section-title" id="projects-title">Projects</h2>
+-        {projects.length > 3 && <a class="text-link archive-link" href={sitePath('projects/')}>All projects</a>}
++        <a class="listing-archive-link" href={sitePath('projects/')}>All projects <span aria-hidden="true">→</span></a>
+       </div>
+       <ProjectCard project={featured} />
+       {additionalProjects.length > 0 && (
+@@ -73,9 +73,9 @@ const [firstName, ...lastNames] = profile.name.split(' ');
+ 
+   {homeAchievements.length > 0 && (
+     <section class="home-section" id="achievements" aria-labelledby="achievements-title" tabindex="-1">
+-      <div class="section-heading">
++      <div class="section-heading listing-section-heading">
+         <h2 class="section-title" id="achievements-title">Achievements</h2>
+-        <a class="text-link archive-link" href={sitePath('achievements/')}>All achievements</a>
++        <a class="listing-archive-link" href={sitePath('achievements/')}>All achievements <span aria-hidden="true">→</span></a>
+       </div>
+       <ul class="achievement-list" role="list">
+         {homeAchievements.map((achievement) => <AchievementCard {achievement} />)}
+@@ -99,9 +99,9 @@ const [firstName, ...lastNames] = profile.name.split(' ');
+ 
+   {recentWriteups.length > 0 && (
+     <section class="home-section writeups-section" id="writeups" aria-labelledby="writeups-title" tabindex="-1">
+-      <div class="section-heading">
++      <div class="section-heading listing-section-heading">
+         <h2 class="section-title" id="writeups-title">Writeups</h2>
+-        <a class="writeup-archive-link" href={sitePath('writeups/')}>All writeups <span aria-hidden="true">→</span></a>
++        <a class="listing-archive-link" href={sitePath('writeups/')}>All writeups <span aria-hidden="true">→</span></a>
+       </div>
+       <WriteupList entries={recentWriteups} heading="h3" />
+     </section>
+diff --git a/src/pages/projects/index.astro b/src/pages/projects/index.astro
+index f189be08d51ce450451bafbaebc252c81f34e9fe..4903f63921f69bc33dc35f6656c99eb20da993df 100644
+--- a/src/pages/projects/index.astro
++++ b/src/pages/projects/index.astro
+@@ -1,5 +1,6 @@
+ ---
+-import ProjectList from '../../components/ProjectList.astro';
++import CollectionArchive from '../../components/CollectionArchive.astro';
++import ListingCard from '../../components/ListingCard.astro';
+ import SiteLayout from '../../layouts/SiteLayout.astro';
+ import { publicEntries } from '../../lib/content';
+ import { sitePath } from '../../lib/paths';
+@@ -9,9 +10,26 @@ const projects = await publicEntries('projects');
+ ---
+ 
+ <SiteLayout title="Projects" description={`Projects by ${profile.name}.`}>
+-  <section class="detail archive" aria-labelledby="archive-title">
+-    <a class="text-link detail-back" href={sitePath()}>Back to home</a>
+-    <h1 id="archive-title">Projects</h1>
+-    {projects.length > 0 ? <ProjectList entries={projects} heading="h2" /> : <p>No public projects yet.</p>}
+-  </section>
++  <CollectionArchive
++    title="Projects"
++    description="Case studies in web development, campus tools, and application security."
++    count={projects.length}
++    itemLabel="project"
++    emptyMessage="No public projects yet."
++  >
++    <ul class="listing-grid" role="list">
++      {projects.map(({ id, data }) => (
++        <ListingCard
++          kind="project"
++          title={data.title}
++          summary={data.summary}
++          cover={data.screenshot?.src}
++          label={data.status}
++          date={data.date}
++          href={sitePath(`projects/${id}/`)}
++          searchTerms={data.role ? [data.role] : []}
++        />
++      ))}
++    </ul>
++  </CollectionArchive>
+ </SiteLayout>
+diff --git a/src/pages/writeups/index.astro b/src/pages/writeups/index.astro
+index 36a2d123843e1aa9e2242324dc73a98ecd9ca91d..67c6d53a96e9c0324a71d0b7f45dcd53b240e41d 100644
+--- a/src/pages/writeups/index.astro
++++ b/src/pages/writeups/index.astro
+@@ -1,40 +1,21 @@
+ ---
++import CollectionArchive from '../../components/CollectionArchive.astro';
+ import WriteupList from '../../components/WriteupList.astro';
+ import SiteLayout from '../../layouts/SiteLayout.astro';
+ import { publicEntries } from '../../lib/content';
+-import { sitePath } from '../../lib/paths';
+ import { profile } from '../../profile';
+-import '../../styles/writeup-listings.css';
+ 
+ const writeups = await publicEntries('writeups');
+ ---
+ 
+ <SiteLayout title="Writeups" description={`Writeups by ${profile.name}.`}>
+-  <section class="writeup-archive" aria-labelledby="archive-title" data-writeup-archive>
+-    <a class="writeup-archive-link writeup-home-link" href={sitePath()}><span aria-hidden="true">←</span> Home</a>
+-    <header class="writeup-archive-heading">
+-      <div>
+-        <h1 id="archive-title">Writeups</h1>
+-        <p>Cybersecurity competition walkthroughs and investigation reports.</p>
+-      </div>
+-      {writeups.length > 0 && (
+-        <form class="writeup-search" role="search" aria-label="Writeup archive" data-writeup-search hidden>
+-          <label class="writeup-search-label" for="writeup-query">Search writeups</label>
+-          <input id="writeup-query" type="search" placeholder="Search writeups" enterkeyhint="search" />
+-          <button class="writeup-search-clear" type="button" data-writeup-clear hidden>Clear</button>
+-        </form>
+-      )}
+-    </header>
+-    {writeups.length > 0 ? (
+-      <>
+-        <p class="writeup-archive-count" role="status" data-writeup-count>{writeups.length} {writeups.length === 1 ? 'writeup' : 'writeups'}</p>
+-        <WriteupList entries={writeups} />
+-        <p class="writeup-archive-empty" data-writeup-empty hidden>No writeups match your search.</p>
+-      </>
+-    ) : <p class="writeup-archive-empty">No published writeups yet.</p>}
+-  </section>
++  <CollectionArchive
++    title="Writeups"
++    description="Cybersecurity competition walkthroughs and investigation reports."
++    count={writeups.length}
++    itemLabel="writeup"
++    emptyMessage="No published writeups yet."
++  >
++    <WriteupList entries={writeups} />
++  </CollectionArchive>
+ </SiteLayout>
+-
+-<script>
+-  import '../../scripts/writeup-search';
+-</script>
+diff --git a/src/scripts/writeup-search.ts b/src/scripts/listing-search.ts
+similarity index 67%
+rename from src/scripts/writeup-search.ts
+rename to src/scripts/listing-search.ts
+index 6b2764240c7b5124ce11c419e1435b7bf7086e7a..56e24ed8bed8244523b108d8cd1d5b76f9a96130 100644
+--- a/src/scripts/writeup-search.ts
++++ b/src/scripts/listing-search.ts
+@@ -1,16 +1,16 @@
+-const archive = document.querySelector('[data-writeup-archive]');
++const archive = document.querySelector('[data-listing-archive]');
+ 
+ if (archive) {
+-  const search = archive.querySelector<HTMLFormElement>('[data-writeup-search]');
++  const search = archive.querySelector<HTMLFormElement>('[data-listing-search]');
+   const query = search?.querySelector<HTMLInputElement>('input');
+-  const clear = search?.querySelector<HTMLButtonElement>('[data-writeup-clear]');
+-  const count = archive.querySelector('[data-writeup-count]');
+-  const empty = archive.querySelector<HTMLElement>('[data-writeup-empty]');
++  const clear = search?.querySelector<HTMLButtonElement>('[data-listing-clear]');
++  const count = archive.querySelector<HTMLElement>('[data-listing-count]');
++  const empty = archive.querySelector<HTMLElement>('[data-listing-empty]');
+ 
+   if (search && query && clear && count && empty) {
+-    const entries = Array.from(archive.querySelectorAll<HTMLElement>('[data-writeup-search-text]'), (element) => ({
++    const entries = Array.from(archive.querySelectorAll<HTMLElement>('[data-listing-text]'), (element) => ({
+       element,
+-      text: (element.dataset.writeupSearchText ?? '').toLowerCase(),
++      text: (element.dataset.listingText ?? '').toLowerCase(),
+     }));
+ 
+     const filter = () => {
+@@ -23,7 +23,7 @@ if (archive) {
+         if (visible) matches++;
+       }
+ 
+-      const label = `${matches} ${matches === 1 ? 'writeup' : 'writeups'}`;
++      const label = `${matches} ${matches === 1 ? count.dataset.singular : count.dataset.plural}`;
+       if (count.textContent !== label) count.textContent = label;
+       empty.hidden = matches > 0;
+       clear.hidden = query.value.length === 0;
+diff --git a/src/styles/global.css b/src/styles/global.css
+index 89ddac76316aa3280b2a5235d29b2736a16ed029..f1aaaa6bce398d86dec6a499ab9378c2d06c2efa 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -127,7 +127,7 @@ a {
+   color: var(--accent);
+ }
+ 
+-.nav-links, .rows, .project-list, .achievement-list, .social-links {
++.nav-links, .project-list, .achievement-list, .social-links {
+   padding: 0;
+   list-style: none;
+ }
+@@ -743,29 +743,15 @@ a {
+   font-size: clamp(1.05rem, 1.75vw, 1.28rem);
+ }
+ 
+-.achievement-meta, .achievement-name p {
++.achievement-name p {
+   margin-top: 0.35rem;
+ }
+ 
+-.evidence-link {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 0.32rem;
+-  min-height: 2.75rem;
+-  padding: 0.1rem 0.5rem;
+-  border-radius: 0.3rem;
+-}
+-
+-.evidence-link:is(:hover, :focus-visible, :active) {
+-  color: var(--ink);
+-  background-color: #2b3d57;
+-}
+-
+-time, .archive-link, .evidence-link {
++time {
+   font-size: 0.875rem;
+ }
+ 
+-time, .achievement-name p, .index-row p {
++time, .achievement-name p {
+   color: var(--muted);
+ }
+ 
+@@ -799,19 +785,6 @@ time, .achievement-name p, .index-row p {
+   margin-top: 0.65em;
+ }
+ 
+-.index-row {
+-  display: grid;
+-  grid-template-columns: minmax(0, 1fr) auto;
+-  align-items: baseline;
+-  gap: 0.35rem 1rem;
+-  padding-block: 0.9rem;
+-  border-top: 1px solid var(--line);
+-}
+-
+-.rows > li:last-child {
+-  border-bottom: 1px solid var(--line);
+-}
+-
+ .detail {
+   max-width: 50rem;
+   margin-inline: auto;
+@@ -846,22 +819,6 @@ time, .achievement-name p, .index-row p {
+   font-size: clamp(2.3rem, 5vw, 4.6rem);
+ }
+ 
+-.archive h1 {
+-  margin-bottom: 1.65rem;
+-}
+-
+-.archive-achievement {
+-  grid-template-columns: 3.2rem minmax(0, 1fr);
+-}
+-
+-.archive-achievement .rank {
+-  color: var(--accent);
+-  font-size: 1.2rem;
+-  font-weight: 760;
+-  font-variant-numeric: tabular-nums;
+-  letter-spacing: -0.04em;
+-}
+-
+ .prose {
+   max-width: 64ch;
+   margin: 1.7rem auto 0;
+@@ -994,7 +951,7 @@ time, .achievement-name p, .index-row p {
+     50% { opacity: 0; }
+   }
+ 
+-  .button, .menu-toggle, .nav-links a, .social-link, .evidence-link, .project-link, .compact-project {
++  .button, .menu-toggle, .nav-links a, .social-link, .project-link, .compact-project {
+     transition: color 155ms ease, background-color 155ms ease, border-color 155ms ease;
+   }
+ 
+diff --git a/src/styles/writeup-listings.css b/src/styles/listings.css
+similarity index 67%
+rename from src/styles/writeup-listings.css
+rename to src/styles/listings.css
+index 8896660493b73d637b267615f6322f2f3061f9b7..22f57655653bd8d270e42a3fb0033027bf4684a1 100644
+--- a/src/styles/writeup-listings.css
++++ b/src/styles/listings.css
+@@ -2,12 +2,12 @@
+   outline: none;
+ }
+ 
+-.writeups-section .section-heading {
++.section-heading.listing-section-heading {
+   align-items: center;
+   gap: 0.5rem 0.75rem;
+ }
+ 
+-.writeup-archive-link {
++.listing-archive-link {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.55rem;
+@@ -21,13 +21,13 @@
+   text-decoration: none;
+ }
+ 
+-.writeup-archive-link:is(:hover, :focus-visible, :active) {
++.listing-archive-link:is(:hover, :focus-visible, :active) {
+   border-color: var(--accent-line);
+   background: var(--surface-raised);
+   color: var(--ink);
+ }
+ 
+-.writeup-list {
++.listing-grid {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: clamp(0.65rem, 1.65vw, 1.15rem);
+@@ -35,7 +35,7 @@
+   list-style: none;
+ }
+ 
+-.writeup-link {
++.listing-card {
+   position: relative;
+   display: grid;
+   grid-template-columns: clamp(3.2rem, 16vw, 4.25rem) minmax(0, 1fr);
+@@ -50,11 +50,11 @@
+   text-decoration: none;
+ }
+ 
+-.writeup-link:focus-visible {
++.listing-card--link:focus-visible {
+   outline-offset: 3px;
+ }
+ 
+-.writeup-card-cover {
++.listing-card-cover {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+@@ -65,13 +65,27 @@
+   background: radial-gradient(ellipse at center, #26344a, #1a2331 76%);
+ }
+ 
+-.writeup-card-cover img {
++.listing-card-cover img {
+   width: 78%;
+   height: 78%;
+   object-fit: contain;
+ }
+ 
+-.writeup-cover-placeholder {
++.listing-card--achievement .listing-card-cover img {
++  width: auto;
++  height: auto;
++  max-width: 78%;
++  max-height: 78%;
++  border-radius: 0.3rem;
++}
++
++.listing-card-cover--screenshot img {
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++
++.listing-cover-placeholder {
+   width: 1.65rem;
+   height: 2.1rem;
+   border: 1px solid var(--accent-line);
+@@ -79,15 +93,30 @@
+   background: repeating-linear-gradient(0deg, transparent 0 0.29rem, var(--accent-line) 0.29rem calc(0.29rem + 1px)) center / 0.7rem 0.95rem no-repeat;
+ }
+ 
+-.writeup-card-content {
++.listing-card--project .listing-cover-placeholder {
++  width: min(68%, 9rem);
++  height: auto;
++  aspect-ratio: 1.7;
++  border-radius: 0.25rem;
++  background:
++    linear-gradient(var(--accent-line) 0 0) 50% 27% / 100% 1px no-repeat,
++    linear-gradient(var(--accent-line) 0 0) 20% 72% / 23% 32% no-repeat,
++    repeating-linear-gradient(0deg, var(--accent-line) 0 1px, transparent 1px 5px) 82% 72% / 40% 32% no-repeat,
++    var(--surface);
++}
++
++.listing-card-content {
+   display: grid;
+   align-content: start;
+   gap: 0.24rem;
+   min-width: 0;
++}
++
++.listing-card--link .listing-card-content {
+   padding-inline-end: 1.85rem;
+ }
+ 
+-.writeup-meta {
++.listing-card-meta {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+@@ -96,24 +125,30 @@
+   font-weight: 650;
+ }
+ 
+-.writeup-meta,
+-.writeup-meta time {
++.listing-card-meta,
++.listing-card-meta time {
+   font-size: 0.75rem;
+ }
+ 
+-.writeup-title {
++.listing-card-title {
+   font-size: clamp(1.05rem, 2vw, 1.5rem);
+   line-height: 1.18;
+   letter-spacing: -0.024em;
+ }
+ 
+-.writeup-summary {
++.listing-card-summary {
+   color: var(--muted);
+   font-size: 0.875rem;
+   line-height: 1.45;
+ }
+ 
+-.writeup-card-arrow {
++.listing-card-action {
++  color: var(--accent-bright);
++  font-size: 0.875rem;
++  text-decoration: underline;
++}
++
++.listing-card-arrow {
+   position: absolute;
+   inset: 0.7rem 0.7rem auto auto;
+   display: grid;
+@@ -126,32 +161,32 @@
+   line-height: 1;
+ }
+ 
+-.writeup-link:is(:hover, :focus-visible, :active) {
++.listing-card--link:is(:hover, :focus-visible, :active) {
+   border-color: var(--accent-line);
+   background: var(--surface-raised);
+ }
+ 
+-.writeup-link:is(:hover, :focus-visible, :active) .writeup-card-arrow {
++.listing-card--link:is(:hover, :focus-visible, :active) .listing-card-arrow {
+   border-color: var(--accent);
+   background: var(--accent);
+   color: var(--background);
+ }
+ 
+-.writeup-archive {
++.listing-archive {
+   padding-block: clamp(1rem, 3.4vw, 3rem) var(--section-space);
+ }
+ 
+-.writeup-home-link {
++.listing-home-link {
+   border-color: transparent;
+   padding-inline: 0.45rem;
+   color: var(--muted);
+ }
+ 
+-.writeup-home-link span {
++.listing-home-link span {
+   color: var(--accent);
+ }
+ 
+-.writeup-archive-heading {
++.listing-archive-heading {
+   display: grid;
+   align-items: end;
+   gap: 1rem 2rem;
+@@ -161,31 +196,31 @@
+   padding-block: clamp(1.25rem, 3.6vw, 3rem);
+ }
+ 
+-.writeup-archive-heading h1 {
++.listing-archive-heading h1 {
+   font-size: clamp(2.75rem, 7vw, 5.6rem);
+   line-height: 1.04;
+   letter-spacing: -0.06em;
+ }
+ 
+-.writeup-archive-heading p {
++.listing-archive-heading p {
+   max-width: 48ch;
+   margin-top: 0.55rem;
+   color: var(--muted);
+   font-size: clamp(1rem, 1.6vw, 1.15rem);
+ }
+ 
+-.writeup-archive-count {
++.listing-archive-count {
+   margin-block: clamp(0.7rem, 2vw, 1.25rem) 0.55rem;
+   color: var(--muted);
+   font-size: 0.875rem;
+   font-variant-numeric: tabular-nums;
+ }
+ 
+-.writeup-search {
++.listing-search {
+   position: relative;
+ }
+ 
+-.writeup-search-label {
++.listing-search-label {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+@@ -193,8 +228,8 @@
+   clip-path: inset(50%);
+ }
+ 
+-.writeup-search::before,
+-.writeup-search::after {
++.listing-search::before,
++.listing-search::after {
+   position: absolute;
+   top: 50%;
+   color: var(--accent);
+@@ -202,7 +237,7 @@
+   pointer-events: none;
+ }
+ 
+-.writeup-search::before {
++.listing-search::before {
+   left: 0.9rem;
+   width: 0.68rem;
+   aspect-ratio: 1;
+@@ -211,14 +246,14 @@
+   transform: translateY(-66%);
+ }
+ 
+-.writeup-search::after {
++.listing-search::after {
+   left: 1.41rem;
+   width: 0.36rem;
+   border-top: 1.5px solid currentColor;
+   transform: translateY(0.15rem) rotate(45deg);
+ }
+ 
+-.writeup-search input {
++.listing-search input {
+   width: 100%;
+   min-height: 2.85rem;
+   border: 1px solid var(--accent-line);
+@@ -230,20 +265,20 @@
+   font: inherit;
+ }
+ 
+-.writeup-search input::placeholder {
++.listing-search input::placeholder {
+   color: var(--muted);
+ }
+ 
+-.writeup-search input::-webkit-search-cancel-button {
++.listing-search input::-webkit-search-cancel-button {
+   display: none;
+ }
+ 
+-.writeup-search input:focus-visible {
++.listing-search input:focus-visible {
+   outline: 2px solid var(--accent-bright);
+   outline-offset: 2px;
+ }
+ 
+-.writeup-search-clear {
++.listing-search-clear {
+   position: absolute;
+   inset: 0.07rem 0.07rem 0.07rem auto;
+   border: 0;
+@@ -256,15 +291,15 @@
+   cursor: pointer;
+ }
+ 
+-.writeup-search-clear:is(:hover, :active) {
++.listing-search-clear:is(:hover, :active) {
+   background: var(--surface-raised);
+ }
+ 
+-.writeup-search-clear:focus-visible {
++.listing-search-clear:focus-visible {
+   outline-offset: -2px;
+ }
+ 
+-.writeup-archive-empty {
++.listing-archive-empty {
+   margin-top: 1rem;
+   border: 1px solid var(--line);
+   border-radius: 0.6rem;
+@@ -274,15 +309,15 @@
+ }
+ 
+ @media (min-width: 48rem) {
+-  .writeup-archive-heading {
++  .listing-archive-heading {
+     grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+   }
+ 
+-  .writeup-list {
++  .listing-grid {
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+ 
+-  .writeup-link {
++  .listing-card {
+     grid-template-columns: minmax(0, 1fr);
+     grid-template-rows: auto 1fr;
+     align-items: stretch;
+@@ -290,7 +325,7 @@
+     padding: 0;
+   }
+ 
+-  .writeup-card-cover {
++  .listing-card-cover {
+     height: clamp(7rem, 12vw, 10rem);
+     aspect-ratio: auto;
+     border: 0;
+@@ -298,40 +333,51 @@
+     border-radius: 0.66rem 0.66rem 0 0;
+   }
+ 
+-  .writeup-card-cover img {
++  .listing-card-cover img {
+     width: min(67%, 9.15rem);
+   }
+ 
+-  .writeup-card-content {
++  .listing-card--achievement .listing-card-cover img {
++    max-width: min(67%, 9.15rem);
++  }
++
++  .listing-card-cover--screenshot img {
++    width: 100%;
++  }
++
++  .listing-card-content {
+     gap: 0.42rem;
+     padding: clamp(0.8rem, 1.55vw, 1.2rem);
++  }
++
++  .listing-card--link .listing-card-content {
+     padding-right: clamp(2.65rem, 4.5vw, 3.5rem);
+   }
+ 
+-  .writeup-card-arrow {
++  .listing-card-arrow {
+     inset: auto clamp(0.8rem, 1.55vw, 1.2rem) clamp(0.8rem, 1.55vw, 1.2rem) auto;
+     width: 2rem;
+   }
+ }
+ 
+ @media (prefers-reduced-motion: no-preference) {
+-  .writeup-link,
+-  .writeup-archive-link,
+-  .writeup-card-arrow {
++  .listing-card--link,
++  .listing-archive-link,
++  .listing-card-arrow {
+     transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+   }
+ 
+-  .writeup-link:focus-visible .writeup-card-arrow {
++  .listing-card--link:focus-visible .listing-card-arrow {
+     transform: translate(2px, -2px);
+   }
+ }
+ 
+ @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+-  .writeup-link:hover {
++  .listing-card--link:hover {
+     transform: translateY(-3px);
+   }
+ 
+-  .writeup-link:hover .writeup-card-arrow {
++  .listing-card--link:hover .listing-card-arrow {
+     transform: translate(2px, -2px);
+   }
+ }
