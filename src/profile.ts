@@ -1,10 +1,8 @@
 export const focusRoles = [
   'Web Application Security',
   'AI Security',
-  'Fullstack Web Developer',
   'CTF Player',
   'Cyber Security Enthusiast',
-  'Prompt Engineer',
 ] as const;
 
 export interface ExperienceEntry {
