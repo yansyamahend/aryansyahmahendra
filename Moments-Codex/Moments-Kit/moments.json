@@ -1,0 +1,251 @@
+[
+  {
+    "id": "cyberfrontier-2026",
+    "title": "CyberFrontier 2026",
+    "detail": "Semarang · Best OSINT Analyst",
+    "ratio": "3 / 2",
+    "feature": true,
+    "items": [
+      {
+        "id": "cyberfrontier-scoreboard",
+        "caption": "Our team during the live round in Semarang.",
+        "alt": "Competitors at laptops in front of the CyberFrontier 2026 scoreboard.",
+        "variants": [
+          {
+            "src": "assets/cyberfrontier-scoreboard-240.webp",
+            "width": 240,
+            "height": 160,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/cyberfrontier-scoreboard-600.webp",
+            "width": 600,
+            "height": 400,
+            "role": "cover"
+          },
+          {
+            "src": "assets/cyberfrontier-scoreboard-1080.webp",
+            "width": 1080,
+            "height": 720,
+            "role": "cover"
+          },
+          {
+            "src": "assets/cyberfrontier-scoreboard-1920.webp",
+            "width": 1920,
+            "height": 1280,
+            "role": "max"
+          }
+        ]
+      },
+      {
+        "id": "cyberfrontier-team",
+        "caption": "At the team table during CyberFrontier.",
+        "alt": "Three teammates in black shirts working on their laptops.",
+        "variants": [
+          {
+            "src": "assets/cyberfrontier-team-240.webp",
+            "width": 240,
+            "height": 160,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/cyberfrontier-team-1920.webp",
+            "width": 1920,
+            "height": 1280,
+            "role": "max"
+          }
+        ]
+      },
+      {
+        "id": "cyberfrontier-best-osint",
+        "caption": "Our team received the Best OSINT Analyst award.",
+        "alt": "The Best OSINT Analyst award being presented on stage in Semarang.",
+        "variants": [
+          {
+            "src": "assets/cyberfrontier-best-osint-240.webp",
+            "width": 240,
+            "height": 160,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/cyberfrontier-best-osint-1920.webp",
+            "width": 1920,
+            "height": 1280,
+            "role": "max"
+          }
+        ]
+      },
+      {
+        "id": "cyberfrontier-ceremony",
+        "caption": "On stage at the special awards ceremony.",
+        "alt": "Award recipients lined up on the CyberFrontier stage during the presentation.",
+        "variants": [
+          {
+            "src": "assets/cyberfrontier-ceremony-240.webp",
+            "width": 240,
+            "height": 180,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/cyberfrontier-ceremony-1800.webp",
+            "width": 1800,
+            "height": 1350,
+            "role": "max"
+          }
+        ]
+      },
+      {
+        "id": "cyberfrontier-stage",
+        "caption": "A group photo after the awards presentation.",
+        "alt": "Winners and presenters posing under the CyberFrontier sign.",
+        "variants": [
+          {
+            "src": "assets/cyberfrontier-stage-240.webp",
+            "width": 240,
+            "height": 160,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/cyberfrontier-stage-1920.webp",
+            "width": 1920,
+            "height": 1280,
+            "role": "max"
+          }
+        ]
+      }
+    ],
+    "cover": "cyberfrontier-scoreboard"
+  },
+  {
+    "id": "hackta-camp-2026",
+    "title": "Hackta Camp 2026",
+    "detail": "1st place · Cyber Security",
+    "ratio": "4 / 5",
+    "feature": true,
+    "items": [
+      {
+        "id": "hackta-podium",
+        "caption": "Receiving my medal at Hackta Camp × Ruangguru.",
+        "alt": "School poster showing the winners together and a close-up of the medal presentation.",
+        "variants": [
+          {
+            "src": "assets/hackta-podium-240.webp",
+            "width": 240,
+            "height": 300,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/hackta-podium-400.webp",
+            "width": 400,
+            "height": 500,
+            "role": "cover"
+          },
+          {
+            "src": "assets/hackta-podium-640.webp",
+            "width": 640,
+            "height": 800,
+            "role": "cover"
+          },
+          {
+            "src": "assets/hackta-podium-1080.webp",
+            "width": 1080,
+            "height": 1350,
+            "role": "max"
+          }
+        ]
+      },
+      {
+        "id": "hackta-first-place",
+        "caption": "First place in the Cyber Security category.",
+        "alt": "School announcement showing Aryansyah holding a first-place certificate and medal.",
+        "variants": [
+          {
+            "src": "assets/hackta-first-place-240.webp",
+            "width": 240,
+            "height": 300,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/hackta-first-place-1080.webp",
+            "width": 1080,
+            "height": 1350,
+            "role": "max"
+          }
+        ]
+      }
+    ],
+    "cover": "hackta-podium",
+    "shortTitle": "Hackta Camp",
+    "shortDetail": "1st place · 2026"
+  },
+  {
+    "id": "jcc-2025",
+    "title": "JCC 2025",
+    "detail": "Grand Final · Malang",
+    "ratio": "1 / 1",
+    "feature": true,
+    "items": [
+      {
+        "id": "jcc-grand-final",
+        "caption": "Jatim Cybersecurity Competition · Malang Creative Center · 24 September 2025",
+        "alt": "Students in front of the JCC 2025 Grand Final screen at Malang Creative Center.",
+        "variants": [
+          {
+            "src": "assets/jcc-grand-final-240.webp",
+            "width": 240,
+            "height": 240,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/jcc-grand-final-400.webp",
+            "width": 400,
+            "height": 400,
+            "role": "cover"
+          },
+          {
+            "src": "assets/jcc-grand-final-800.webp",
+            "width": 800,
+            "height": 800,
+            "role": "cover"
+          },
+          {
+            "src": "assets/jcc-grand-final-1440.webp",
+            "width": 1440,
+            "height": 1440,
+            "role": "max"
+          }
+        ]
+      }
+    ],
+    "cover": "jcc-grand-final"
+  },
+  {
+    "id": "school-days",
+    "title": "School Days",
+    "detail": "During high school",
+    "ratio": "311 / 554",
+    "feature": false,
+    "items": [
+      {
+        "id": "school-days",
+        "caption": "Working side by side during my school days.",
+        "alt": "Students in school uniforms using laptops at a shared table.",
+        "variants": [
+          {
+            "src": "assets/school-days-164.webp",
+            "width": 164,
+            "height": 292,
+            "role": "thumb"
+          },
+          {
+            "src": "assets/school-days-311.webp",
+            "width": 311,
+            "height": 554,
+            "role": "max"
+          }
+        ]
+      }
+    ],
+    "cover": "school-days"
+  }
+]

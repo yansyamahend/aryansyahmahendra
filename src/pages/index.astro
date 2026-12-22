@@ -1,6 +1,7 @@
 ---
 import AchievementCard from '../components/AchievementCard.astro';
 import Experience from '../components/Experience.astro';
+import Moments from '../components/Moments.astro';
 import Portrait from '../components/Portrait.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectList from '../components/ProjectList.astro';
@@ -87,15 +88,45 @@ const [firstName, ...lastNames] = profile.name.split(' ');
     <div class="home-section profile-sections">
       {profile.about.length > 0 && (
         <section id="about" aria-labelledby="about-title" tabindex="-1">
-          <h2 class="section-title" id="about-title">About</h2>
+          <div>
+            <h2 class="section-title" id="about-title">About</h2>
+            <ul class="about-meta" role="list">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+                {profile.aboutLocation}
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m2 8 10-5 10 5H2Zm3 3v7m5-7v7m4-7v7m5-7v7M2 21h20" />
+                </svg>
+                {profile.aboutUniversity}
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7" />
+                </svg>
+                {profile.aboutProgram}
+              </li>
+            </ul>
+          </div>
           <div class="about-copy">
             {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+            <h3>Current Focus</h3>
+            <ul class="about-focus" role="list">
+              {profile.currentFocus.map((topic) => <li>{topic}</li>)}
+            </ul>
+            <a class="text-link" href={sitePath('writeups/')}>Explore my writeups <span aria-hidden="true">→</span></a>
           </div>
         </section>
       )}
       {profile.experience.length > 0 && <Experience entries={profile.experience} />}
     </div>
   )}
+
+  <Moments />
 
   {recentWriteups.length > 0 && (
     <section class="home-section writeups-section" id="writeups" aria-labelledby="writeups-title" tabindex="-1">

@@ -1,0 +1,360 @@
+---
+import albums from '../moments.json';
+import { sitePath } from '../lib/paths';
+
+const photoUrl = (src: string) => sitePath(`moments/${src}`);
+const sizes = [
+  '(max-width: 900px) 90vw, (min-width: 1245px) 491px, calc(40.91vw - 18px)',
+  '(max-width: 900px) calc(40vw - 7px), (min-width: 1245px) 262px, calc(21.82vw - 10px)',
+  '(max-width: 900px) calc(50vw - 9px), (min-width: 1245px) 328px, calc(27.27vw - 12px)',
+];
+---
+
+<section class="home-section" id="moments" aria-labelledby="moments-title" tabindex="-1">
+  <div class="section-heading listing-section-heading">
+    <h2 class="section-title" id="moments-title">Beyond the Code</h2>
+    <button class="listing-archive-link" aria-haspopup="dialog" data-index>
+      All moments <span aria-hidden="true">→</span>
+    </button>
+  </div>
+  <div class="covers">
+    {albums.filter(album => album.feature).map((album, position) => {
+      const photo = album.items.find(item => item.id === album.cover)!;
+      const covers = photo.variants.filter(variant => variant.role === 'cover');
+      const count = album.items.length;
+      return (
+        <button class="tile" data-cover={photo.id} aria-haspopup="dialog"
+          aria-label={`${album.title}, ${album.detail}, ${count} ${count === 1 ? 'photo' : 'photos'}`}>
+          <img src={photoUrl(covers[0].src)} alt={photo.alt} loading="lazy"
+            width={covers[0].width} height={covers[0].height}
+            srcset={covers.map(v => `${photoUrl(v.src)} ${v.width}w`).join(', ')} sizes={sizes[position]} />
+          <span class="name-row">
+            <span class:list={{ long: album.shortTitle }}>{album.title}</span>
+            {album.shortTitle && <span class="short">{album.shortTitle}</span>}
+            <span class="count">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m4 19 5-5 3 3 5-6 4 4" />
+              </svg>
+              {count}
+            </span>
+          </span>
+          <span class="subtitle">
+            <span class:list={{ long: album.shortDetail }}>{album.detail}</span>
+            {album.shortDetail && <span class="short">{album.shortDetail}</span>}
+          </span>
+        </button>
+      );
+    })}
+  </div>
+
+  <dialog aria-labelledby="gallery-title">
+    <div class="bar">
+      <button class="back" data-index hidden>← All moments</button>
+      <h3 id="gallery-title">All moments</h3>
+      <span class="position"></span>
+      <button class="control close" aria-label="Close gallery" autofocus>×</button>
+    </div>
+    <div class="albums">
+      {albums.map(album => (
+        <div class="album" data-title={album.title}>
+          <button class="album-title">
+            {album.title}
+            <span class="subtitle">{album.detail}</span>
+          </button>
+          <div class="thumbs">
+            {album.items.map(item => {
+              const thumb = item.variants.find(v => v.role === 'thumb')!;
+              const full = item.variants.find(v => v.role === 'max')!;
+              return (
+                <button class="thumb" data-photo={item.id} data-caption={item.caption}
+                  data-src={photoUrl(full.src)} data-width={full.width} data-height={full.height}>
+                  <img src={photoUrl(thumb.src)} width={thumb.width} height={thumb.height}
+                    loading="lazy" alt={item.alt} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="viewer" hidden>
+      <figure>
+        <img alt="" />
+        <button class="control previous" aria-label="Previous photo">‹</button>
+        <figcaption aria-live="polite"></figcaption>
+        <button class="control next" aria-label="Next photo">›</button>
+      </figure>
+      <div class="thumbs strip"></div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import '../scripts/moments';
+</script>
+
+<style>
+  #moments:focus { outline: none; }
+
+  button {
+    cursor: pointer;
+    font-family: inherit;
+    line-height: inherit;
+  }
+
+  button:not(.listing-archive-link) {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    text-align: left;
+  }
+
+  .listing-archive-link { background: transparent; }
+  .covers {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+
+  .tile, .tile img { border-radius: .75rem; }
+  .tile img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--surface);
+  }
+
+  .name-row, .count, .bar, .thumbs {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+  }
+
+  .name-row {
+    justify-content: space-between;
+    margin-top: .9rem;
+    font-size: clamp(1.06rem, 1.58vw, 1.31rem);
+    font-weight: 680;
+    letter-spacing: -.028em;
+    line-height: 1.3;
+  }
+
+  .count, .position {
+    color: var(--accent);
+    font-size: .875rem;
+    font-weight: 570;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    gap: .3rem;
+  }
+
+  .count svg {
+    width: 1.05rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+  }
+
+  .subtitle {
+    display: block;
+    color: var(--muted);
+    margin-top: .25rem;
+    font-size: .9375rem;
+    font-weight: 400;
+  }
+
+  .short, [hidden] { display: none; }
+
+  :global(html:has(#moments dialog[open])) { overflow: hidden; }
+
+  dialog {
+    width: min(59rem, 96vw);
+    max-width: 96vw;
+    max-height: 94dvh;
+    padding: 0;
+    color: var(--ink);
+    background: var(--background);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overscroll-behavior: contain;
+  }
+
+  dialog:has(.viewer:not([hidden])) { width: min(76rem, 96vw); }
+  dialog::backdrop { background: #07090fdb; }
+
+  .bar {
+    flex-wrap: wrap;
+    padding: .85rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar h3 {
+    font-size: clamp(1.15rem, 2.1vw, 1.625rem);
+    line-height: 1.25;
+    letter-spacing: -.035em;
+  }
+
+  .bar button.back {
+    color: var(--accent);
+    min-height: 2.75rem;
+    font-size: .875rem;
+    font-weight: 620;
+  }
+
+  .close { margin-left: auto; }
+
+  dialog button.control {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 1.6rem;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .albums { padding-inline: 1.5rem; }
+  .album {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.2rem;
+  }
+
+  .album + .album { border-top: 1px solid var(--line); }
+  .album button.album-title {
+    font-size: 1.125rem;
+    font-weight: 660;
+    min-height: 2.75rem;
+  }
+
+  .thumbs { flex-wrap: wrap; }
+  .thumb { border-radius: .375rem; }
+  .thumb img {
+    display: block;
+    width: auto;
+    height: clamp(3rem, 7.4vw, 4.75rem);
+    border-radius: inherit;
+  }
+
+  .thumb[aria-current] { box-shadow: 0 0 0 2px var(--accent); }
+
+  figure {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  figure img {
+    grid-column: 2;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(90dvh - 15rem);
+    object-fit: contain;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  figure:has(.next[hidden]) img {
+    grid-column: 1 / -1;
+    max-height: calc(90dvh - 10rem);
+    touch-action: auto;
+  }
+
+  .previous, .next { grid-row: 1; }
+  .previous { grid-column: 1; }
+  .next { grid-column: 3; }
+  figcaption {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: .9375rem;
+    color: var(--muted);
+  }
+
+  .strip {
+    justify-content: center;
+    padding: .25rem .75rem 1.25rem;
+  }
+
+  .strip img { height: 3.25rem; }
+
+  .tile:is(:hover, :focus-visible) .name-row,
+  dialog button:is(:hover, :focus-visible) { color: var(--accent); }
+  .thumb:hover { box-shadow: 0 0 0 2px var(--accent); }
+  .back:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .name-row, .thumb { transition: color .2s, box-shadow .2s; }
+  }
+
+  @media (56.25rem < width <= 64rem) {
+    .name-row { font-size: clamp(.925rem, 1.6vw, 1rem); gap: .25rem; }
+    .count { font-size: .8125rem; gap: .2rem; }
+    .subtitle { font-size: .875rem; }
+  }
+
+  @media (max-width: 56.25rem) {
+    .covers {
+      grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+      gap: 1.5rem 1rem;
+    }
+    .tile:first-child { grid-column: 1 / -1; }
+    .album { grid-template-columns: 1fr; gap: .25rem; padding-block: .6rem; }
+    .album .subtitle { display: none; }
+    .albums { padding-inline: 1rem; }
+    .bar { padding: .5rem .85rem; gap: .5rem; }
+    .thumb img { height: clamp(2.75rem, 10vw, 4.75rem); }
+    .strip img { height: clamp(1.9rem, 10vw, 3rem); }
+    figure { padding: .85rem; gap: .75rem; }
+    figure img { grid-column: 1 / -1; max-height: max(9rem, 90dvh - 19rem); }
+    .previous, .next { grid-row: 2; }
+    figcaption { grid-column: 2; font-size: .875rem; }
+    figure:has(.next[hidden]) figcaption { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 35rem) {
+    .section-title { flex: 1 1 10.5rem; font-size: clamp(1.5rem, 6.65vw, 2rem); }
+    .listing-archive-link { border: 0; padding: 0; font-size: .8125rem; color: var(--accent); }
+    .name-row { font-size: clamp(.9rem, 3.8vw, 1.15rem); gap: .25rem; margin-top: .625rem; }
+    .tile:first-child .name-row { font-size: 1.2rem; }
+    .count { font-size: .75rem; gap: .15rem; }
+    .count svg { width: .875rem; }
+    .subtitle { font-size: .8125rem; }
+    .short { display: inline; }
+    .long { display: none; }
+    .bar h3 { flex: 1; }
+    .bar:has(.back:not([hidden])) h3 { order: 1; flex-basis: 100%; }
+    .position { margin-left: auto; }
+    .close { margin-left: 0; }
+    .thumbs { gap: .375rem; }
+    .albums .thumb img { height: 10vw; }
+    .albums .album:not(:first-child) img { height: 4rem; }
+    .thumb { min-width: 2.75rem; min-height: 2.75rem; display: grid; place-items: center; }
+  }
+
+  @media (max-width: 22rem) {
+    .tile:not(:first-child) .name-row { font-size: .875rem; }
+    .tile:not(:first-child) .count svg { width: .75rem; }
+    .covers { column-gap: .75rem; }
+  }
+
+  @media (max-height: 32rem) {
+    .bar { padding-block: .4rem; }
+    figure { padding-block: .5rem; gap: .5rem; }
+    .previous, .next { grid-row: 1; }
+    figure img { grid-column: 2; }
+    figcaption { grid-column: 1 / -1; }
+    .strip img { height: 2.5rem; }
+    figure img, figure:has(.next[hidden]) img { max-height: 50dvh; }
+    .strip { padding-bottom: .5rem; }
+  }
+</style>

@@ -23,8 +23,15 @@ export const profile = {
   intro: 'I study Information Systems at Telkom University Surabaya.',
   portraitPosition: '50% 42%',
   about: [
-    'I build web apps and practice web security through capture-the-flag (CTF) challenges. I’m especially interested in how apps decide who can see or change data.',
+    'I’m Aryansyah, an Information Systems student at Telkom University Surabaya with a particular interest in web application security.',
+    'I spend most of my time building web applications, competing in CTFs, and learning how applications handle authentication, access control, and business logic.',
+    'Working on both development and security has made me curious about how small design decisions affect an application’s security. That curiosity shapes how I approach my projects and teach web security.',
+    'Outside of competitions, I share what I learn through writeups and mentoring. I’m currently exploring application security and the security of AI-powered applications.',
   ],
+  aboutLocation: 'Surabaya, Indonesia',
+  aboutUniversity: 'Telkom University Surabaya',
+  aboutProgram: '(S1) Information Systems',
+  currentFocus: ['Web Application Security', 'CTF', 'AI Security'],
   experience: [
    {
     title: 'Advanced Web Pentest Instructor',

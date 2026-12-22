@@ -9,7 +9,7 @@ function setupNavigation(header: HTMLElement) {
   const nav = header.querySelector<HTMLElement>('#site-navigation');
   if (!toggle || !nav) return;
 
-  const mobile = window.matchMedia('(max-width: 48rem)');
+  const mobile = window.matchMedia('(max-width: 62rem)');
 
   const setMenuOpen = (open: boolean) => {
     nav.hidden = mobile.matches && !open;
