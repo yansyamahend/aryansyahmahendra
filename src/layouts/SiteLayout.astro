@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import type { CollectionEntry } from 'astro:content';
 import SiteFooter from '../components/SiteFooter.astro';
 import { getContactLinks } from '../lib/contact';
 import { publicEntries } from '../lib/content';
@@ -10,9 +11,11 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description: string;
+  awards?: string[];
+  writeup?: CollectionEntry<'writeups'>['data'];
 }
 
-const { title, description: pageDescription } = Astro.props;
+const { title, description: pageDescription, awards, writeup } = Astro.props;
 const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.focus}`;
 const [projects, achievements, writeups] = await Promise.all([
   publicEntries('projects'),
@@ -45,15 +48,20 @@ const photo = ['png', 'webp', 'jpg', 'jpeg']
   .map((ext) => photos[`../assets/profile.${ext}`])
   .find(Boolean);
 const photoUrl = photo ? new URL(photo.src, origin).href : undefined;
+const profileUrl = new URL(home, origin).href;
+const person = {
+  '@type': 'Person',
+  '@id': `${profileUrl}#person`,
+  name: profile.name,
+  url: profileUrl,
+};
 const profileSchema = onHome ? {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
   url: canonical,
   mainEntity: {
-    '@type': 'Person',
-    '@id': `${canonical}#person`,
-    name: profile.name,
-    url: canonical,
+    ...person,
+    award: awards,
     image: photoUrl,
     description: profile.about[0],
     affiliation: { '@type': 'CollegeOrUniversity', name: profile.aboutUniversity },
@@ -61,6 +69,24 @@ const profileSchema = onHome ? {
     sameAs: [profile.contact.github, profile.contact.linkedin, profile.contact.instagram].filter(Boolean),
   },
 } : null;
+
+const articleSchema = writeup ? {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  '@id': `${canonical}#article`,
+  url: canonical,
+  mainEntityOfPage: canonical,
+  headline: writeup.title,
+  description: writeup.summary,
+  datePublished: writeup.date?.toISOString().slice(0, 10),
+  image: writeup.cover ? new URL(writeup.cover.src, origin).href : undefined,
+  author: writeup.authorTeam
+    ? { '@type': 'Organization', name: writeup.authorTeam }
+    : (writeup.authors ?? [profile.name]).map((name) =>
+        name === profile.name ? person : { '@type': 'Person', name }),
+  publisher: person,
+} : null;
+const schema = profileSchema ?? articleSchema;
 ---
 
 <!doctype html>
@@ -74,7 +100,7 @@ const profileSchema = onHome ? {
     <title>{pageTitle}</title>
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" type="application/xml" href={sitePath('sitemap.xml')} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={writeup ? 'article' : 'website'} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -82,11 +108,11 @@ const profileSchema = onHome ? {
     {photoUrl && <meta property="og:image:alt" content={profile.name} />}
     <meta name="twitter:card" content="summary" />
     {photoUrl && <meta name="twitter:image" content={photoUrl} />}
-    {profileSchema && (
+    {schema && (
       <script
         is:inline
         type="application/ld+json"
-        set:html={JSON.stringify(profileSchema).replace(/</g, '\\u003c')}
+        set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
       />
     )}
   </head>

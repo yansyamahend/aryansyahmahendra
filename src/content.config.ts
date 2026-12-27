@@ -51,6 +51,8 @@ export const collections = {
   writeups: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/writeups' }),
     schema: ({ image }) => article.extend({
+      authorTeam: z.string().trim().min(1).optional(),
+      authors: z.array(z.string().trim().min(1)).min(1).optional(),
       cardTitle: z.string().trim().min(1).optional(),
       cardSummary: z.string().trim().min(1).optional(),
       cover: image().optional(),

@@ -24,10 +24,9 @@ export const profile = {
   intro: 'I study Information Systems at Telkom University Surabaya.',
   portraitPosition: '50% 42%',
   about: [
-    'I’m Aryansyah, an Information Systems student at Telkom University Surabaya with a particular interest in web application security.',
-    'I spend most of my time building web applications, competing in CTFs, and learning how applications handle authentication, access control, and business logic.',
-    'Working on both development and security has made me curious about how small design decisions affect an application’s security. That curiosity shapes how I approach my projects and teach web security.',
-    'Outside of competitions, I share what I learn through writeups and mentoring. I’m currently exploring application security and the security of AI-powered applications.',
+    'I’m Aryansyah Mahendra, an Information Systems student at Telkom University Surabaya. I build web applications and focus on how they protect user data.',
+    'I teach web penetration testing at Xechcybersecurity and mentor students at Hackta Camp as they work through Capture the Flag (CTF) challenges.',
+    'My team placed second at CyberFrontier 2026. I share our competition writeups here alongside projects like AI Asisten Kampus, a prototype that helps students find campus information.',
   ],
   aboutLocation: 'Surabaya, Indonesia',
   aboutUniversity: 'Telkom University Surabaya',

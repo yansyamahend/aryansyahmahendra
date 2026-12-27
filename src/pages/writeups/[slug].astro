@@ -4,6 +4,7 @@ import WriteupOutline from '../../components/WriteupOutline.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { formatDate, publicEntries } from '../../lib/content';
 import { sitePath } from '../../lib/paths';
+import { profile } from '../../profile';
 import '../../styles/writeups.css';
 
 export async function getStaticPaths() {
@@ -18,24 +19,29 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, summary, date, topics } = entry.data;
+const { title, summary, date, topics, authorTeam, authors = [profile.name] } = entry.data;
 const { Content, headings } = await render(entry);
 const outline = headings.filter(({ depth, slug }) => depth >= 2 && depth <= 3 && slug !== 'daftar-isi');
 const archivePath = sitePath('writeups/');
 ---
 
-<SiteLayout {title} description={summary}>
+<SiteLayout {title} description={summary} writeup={entry.data}>
   <article class="writeup-reader">
     <a class="writeup-back" href={archivePath}><span aria-hidden="true">←</span> All writeups</a>
     <header class="writeup-reader-heading" id="writeup-heading">
       <h1>{title}</h1>
       <p>{summary}</p>
-      {(date || Boolean(topics?.length)) && (
-        <div class="writeup-reader-meta">
-          {date && <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
-          {!!topics?.length && <ul role="list" aria-label="Topics">{topics.map((topic) => <li>{topic}</li>)}</ul>}
-        </div>
-      )}
+      <div class="writeup-reader-meta">
+        {authorTeam ? (
+          <span>By {authorTeam} · Published by <a href={sitePath()}>{profile.name}</a></span>
+        ) : (
+          <span>By {authors.map((name, index) => (
+            <>{index > 0 && ', '}{name === profile.name ? <a href={sitePath()} rel="author">{name}</a> : name}</>
+          ))}</span>
+        )}
+        {date && <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>}
+        {!!topics?.length && <ul role="list" aria-label="Topics">{topics.map((topic) => <li>{topic}</li>)}</ul>}
+      </div>
     </header>
     <div class:list={['writeup-reader-layout', { 'writeup-reader-layout--indexed': outline.length }]}>
       {outline.length > 0 && (

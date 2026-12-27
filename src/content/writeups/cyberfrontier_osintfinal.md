@@ -6,6 +6,7 @@ cardSummary: An OSINT archive audit based on document revisions, email, and imag
 cover: ../../assets/writeups/cyber-frontier.webp
 coverAlt: CyberFrontier 2026 emblem with a winged monument and the motto “Beyond the Attack”
 topics: [OSINT]
+authorTeam: Sudah Laprak atau sudah tidur
 draft: false
 ---
 
@@ -14,8 +15,6 @@ draft: false
 “The Archival Audit of PT Tugu Elektronik” — Cyber Frontier 2026 Semifinal · Kategori Closed-World Corporate &amp; Document OSINT
 
 Nama tim: Sudah Laprak atau sudah tidur
-
-Anggota: \[Anggota 1\] ∙ \[Anggota 2\] ∙ \[Anggota 3\]
 
 Tanggal laporan: 9 November 2026
 
