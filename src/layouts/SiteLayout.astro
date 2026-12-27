@@ -1,4 +1,5 @@
 ---
+import type { ImageMetadata } from 'astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { getContactLinks } from '../lib/contact';
 import { publicEntries } from '../lib/content';
@@ -11,7 +12,7 @@ interface Props {
   description: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description: pageDescription } = Astro.props;
 const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.focus}`;
 const [projects, achievements, writeups] = await Promise.all([
   publicEntries('projects'),
@@ -29,6 +30,37 @@ const nav = [
 ];
 const home = sitePath();
 const onHome = Astro.url.pathname === home;
+
+const origin = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, origin).href;
+const description = onHome
+  ? `${profile.name} studies Information Systems at ${profile.aboutUniversity}. Explore his web security projects, CTF writeups and competition results.`
+  : pageDescription;
+
+const photos = import.meta.glob<ImageMetadata>('../assets/profile.{webp,jpg,jpeg,png}', {
+  eager: true,
+  import: 'default',
+});
+const photo = ['png', 'webp', 'jpg', 'jpeg']
+  .map((ext) => photos[`../assets/profile.${ext}`])
+  .find(Boolean);
+const photoUrl = photo ? new URL(photo.src, origin).href : undefined;
+const profileSchema = onHome ? {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: canonical,
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${canonical}#person`,
+    name: profile.name,
+    url: canonical,
+    image: photoUrl,
+    description: profile.about[0],
+    affiliation: { '@type': 'CollegeOrUniversity', name: profile.aboutUniversity },
+    knowsAbout: profile.currentFocus,
+    sameAs: [profile.contact.github, profile.contact.linkedin, profile.contact.instagram].filter(Boolean),
+  },
+} : null;
 ---
 
 <!doctype html>
@@ -40,6 +72,23 @@ const onHome = Astro.url.pathname === home;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#17191e" />
     <title>{pageTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href={sitePath('sitemap.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {photoUrl && <meta property="og:image" content={photoUrl} />}
+    {photoUrl && <meta property="og:image:alt" content={profile.name} />}
+    <meta name="twitter:card" content="summary" />
+    {photoUrl && <meta name="twitter:image" content={photoUrl} />}
+    {profileSchema && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(profileSchema).replace(/</g, '\\u003c')}
+      />
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
