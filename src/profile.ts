@@ -14,6 +14,7 @@ export interface ExperienceEntry {
   workMode?: string;
   description?: string;
   logo?: string;
+  logoAlt?: string;
 }
 
 export const profile = {
@@ -37,6 +38,7 @@ export const profile = {
     title: 'Advanced Web Pentest Instructor',
     company: 'Xechcybersecurity',
     logo: 'xechcybersecurity.jpg',
+    logoAlt: 'Xechcyber Community seal with a stylized X',
     employmentType: 'WFA/WFC',
     period: 'January 2026 – Present',
     location: 'Semarang, Central Java, Indonesia',
@@ -47,6 +49,7 @@ export const profile = {
     title: 'CTF Instructor',
     company: 'Hackta Camp',
     logo: 'hackta-camp.png',
+    logoAlt: 'Hackta Tech Academy logo with interlocking black and gold shapes',
     employmentType: 'WFA/WFC',
     period: 'Oktober 2026 – Present',
     location: 'Mojokerto, East Java, Indonesia',
@@ -57,6 +60,7 @@ export const profile = {
     title: 'Fullstack Web Developer',
     company: 'MA Amanatul Ummah Pacet',
     logo: 'ma-au.jpg',
+    logoAlt: 'MA Amanatul Ummah emblem with three green geometric shapes',
     employmentType: 'WFA',
     period: 'Juli 2025 – Juli 2026',
     location: 'Mojokerto, East Java, Indonesia',

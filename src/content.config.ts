@@ -39,6 +39,7 @@ export const collections = {
       rankLabel: z.string().trim().min(1).optional(),
       featured: z.boolean().default(false),
       summary: z.string().trim().optional(),
+      logoAlt: z.string().trim().min(1).optional(),
       logo: z.union([z.url({ protocol: /^https$/ }), image()]).optional(),
       photo: z.object({ src: image(), alt: z.string().trim().min(1) }).optional(),
       evidenceUrl: z.preprocess(
@@ -53,6 +54,7 @@ export const collections = {
       cardTitle: z.string().trim().min(1).optional(),
       cardSummary: z.string().trim().min(1).optional(),
       cover: image().optional(),
+      coverAlt: z.string().trim().min(1).optional(),
       topics: z.array(z.string().trim().min(1)).optional(),
     }),
   }),

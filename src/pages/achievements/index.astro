@@ -23,6 +23,7 @@ const achievements = await publicEntries('achievements');
           title={data.title}
           summary={data.summary}
           cover={data.logo}
+          coverAlt={data.logoAlt}
           label={data.rankLabel ?? `${formatRank(data.rank!)} Place`}
           date={data.date}
           href={data.evidenceUrl}

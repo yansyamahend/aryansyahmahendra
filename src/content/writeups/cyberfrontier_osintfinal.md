@@ -4,6 +4,7 @@ summary: THE BEST OSINT ANALYST
 cardTitle: Cyber Frontier 2026 Final
 cardSummary: An OSINT archive audit based on document revisions, email, and image metadata.
 cover: ../../assets/writeups/cyber-frontier.webp
+coverAlt: CyberFrontier 2026 emblem with a winged monument and the motto “Beyond the Attack”
 topics: [OSINT]
 draft: false
 ---

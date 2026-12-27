@@ -7,6 +7,7 @@ interface Props {
   title: string;
   summary?: string;
   cover?: ImageMetadata | string;
+  coverAlt?: string;
   kind?: 'writeup' | 'achievement' | 'project';
   href?: string;
   action?: string;
@@ -16,7 +17,7 @@ interface Props {
   searchTerms?: string[];
 }
 
-const { title, summary, cover, kind = 'writeup', href, action, heading: Heading = 'h2', label, date, searchTerms = [] } = Astro.props;
+const { title, summary, cover, coverAlt = '', kind = 'writeup', href, action, heading: Heading = 'h2', label, date, searchTerms = [] } = Astro.props;
 const Card = href ? 'a' : 'div';
 const dateLabel = date && formatDate(date);
 const searchText = [title, summary, label, dateLabel, ...searchTerms].filter(Boolean).join(' ');
@@ -27,11 +28,11 @@ const sizes = screenshot ? '(min-width: 48rem) min(33vw, 370px), 68px' : '(min-w
 
 <li data-listing-text={searchText}>
   <Card class:list={['listing-card', `listing-card--${kind}`, { 'listing-card--link': href }]} href={href}>
-    <div class:list={['listing-card-cover', { 'listing-card-cover--screenshot': screenshot }]} aria-hidden="true">
+    <div class:list={['listing-card-cover', { 'listing-card-cover--screenshot': screenshot }]} aria-hidden={!cover || !coverAlt}>
       {typeof cover === 'string' ? (
-        <img src={cover} alt="" width="150" height="150" loading="lazy" decoding="async" />
+        <img src={cover} alt={coverAlt} width="150" height="150" loading="lazy" decoding="async" />
       ) : cover ? (
-        <Image src={cover} alt="" width={Math.min(cover.width, screenshot ? 360 : 200)} {widths} {sizes} loading="lazy" decoding="async" />
+        <Image src={cover} alt={coverAlt} width={Math.min(cover.width, screenshot ? 360 : 200)} {widths} {sizes} loading="lazy" decoding="async" />
       ) : <span class="listing-cover-placeholder"></span>}
     </div>
     <div class="listing-card-content">

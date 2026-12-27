@@ -24,6 +24,7 @@ const projects = await publicEntries('projects');
           title={data.title}
           summary={data.summary}
           cover={data.screenshot?.src}
+          coverAlt={data.screenshot?.alt}
           label={data.status}
           date={data.date}
           href={sitePath(`projects/${id}/`)}

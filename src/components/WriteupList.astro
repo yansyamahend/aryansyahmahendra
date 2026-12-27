@@ -17,6 +17,7 @@ const { entries, heading = 'h2' } = Astro.props;
       title={data.cardTitle ?? data.title}
       summary={data.cardSummary ?? data.summary}
       cover={data.cover}
+      coverAlt={data.coverAlt}
       href={sitePath(`writeups/${id}/`)}
       {heading}
       label={data.topics?.[0]}

@@ -3,6 +3,7 @@ title: CTF Cyan Academy 2026
 summary: Competition Writeup Cyan Academy
 cardSummary: Challenge walkthroughs from web exploitation to reverse engineering and forensics.
 cover: ./CyanAcademy2026/screenshot-01.png
+coverAlt: Cyan Academic Competition trophy with an atom and circuit traces
 topics: [Web Exploitation, OSINT, Reverse Engineering, Cryptography, Forensics]
 draft: false
 ---

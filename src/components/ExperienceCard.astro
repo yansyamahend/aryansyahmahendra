@@ -20,8 +20,8 @@ const place = [location, workMode].filter(Boolean).join(' · ');
 ---
 
 <li class="experience-card">
-  <div class="company-mark" aria-hidden="true">
-    {image ? <Image src={image} alt="" width={Math.min(image.width, 128)} format="webp" /> : <span>{initials}</span>}
+  <div class="company-mark" aria-hidden={!image || !entry.logoAlt}>
+    {image ? <Image src={image} alt={entry.logoAlt ?? ''} width={Math.min(image.width, 128)} format="webp" /> : <span>{initials}</span>}
   </div>
   <div class="experience-copy">
     <h3>{title}</h3>
